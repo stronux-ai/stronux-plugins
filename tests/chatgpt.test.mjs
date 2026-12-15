@@ -23,6 +23,8 @@ test('mcp.json for ChatGPT points to production with one server and CIMD', () =>
   assert.equal(s.type, 'streamable-http');
   assert.equal(s.url, 'https://stronux.com/api/mcp');
   assert.equal(s.extensions['com.openai'].auth.client.mode, 'cimd');
+  assert.equal(s.extensions['com.openai'].auth.authorizationUrl, 'https://stronux.com/api/mcp/oauth/authorize');
+  assert.equal(s.extensions['com.openai'].auth.tokenUrl, 'https://stronux.com/api/mcp/oauth/token');
   assert.ok(!('headers' in s));
 });
 

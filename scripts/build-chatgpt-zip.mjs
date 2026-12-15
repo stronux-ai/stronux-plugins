@@ -101,6 +101,10 @@ export function validate(dir = pluginDir, { allowDraft = false } = {}) {
     if (!/^https:\/\//.test(s.url || '')) err('mcp.json: url must be https');
     const auth = s.extensions?.['com.openai']?.auth;
     if (!auth || auth.type !== 'oauth') err('mcp.json: oauth auth is required');
+    else for (const k of ['authorizationUrl', 'tokenUrl']) {
+      // OpenAI's upload rejects the ZIP without both ("Declare both authorizationUrl and tokenUrl for OAuth").
+      if (!/^https:\/\//.test(auth[k] || '')) err(`mcp.json: oauth ${k} must be an https URL`);
+    }
   }
 
   const skillsDir = join(dir, 'skills');

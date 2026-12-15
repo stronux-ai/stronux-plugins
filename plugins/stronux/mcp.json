@@ -10,6 +10,8 @@
             "type": "oauth",
             "client": { "mode": "cimd" },
             "authorizationServerBase": "https://stronux.com/api/mcp/oauth",
+            "authorizationUrl": "https://stronux.com/api/mcp/oauth/authorize",
+            "tokenUrl": "https://stronux.com/api/mcp/oauth/token",
             "resource": "https://stronux.com/api/mcp",
             "oidcEnabled": false
           }
