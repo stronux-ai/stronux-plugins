@@ -4,7 +4,7 @@ This repo holds the Stronux plugin for Claude Code and Claude Desktop, and the p
 
 ## Stronux for Claude
 
-A plugin for Claude Code and Claude Desktop that turns the files you already have into offers in your Stronux academy: courses, guides, services, bundles and space links.
+A plugin for Claude Code and Claude Desktop that turns the files you already have into offers in your Stronux academy (communities with their courses, guides, services, bundles and space links) and helps you run it: the feed, members, nudges and emails to your list.
 
 - Claude reads your folder, shows you a plan and asks only what it cannot deduce.
 - Everything is created as a draft. **Claude never deletes anything** and **only publishes when you say yes**.
@@ -38,7 +38,17 @@ claude mcp add --transport http <name> <url> --scope user
 
 Use a `<name>` other than `stronux` so it does not clash with the plugin's server, then `/mcp` -> Authenticate. If that environment asks for its own OAuth client, add `--client-id <client id the team gives you>`. Claude Code can expand `${VAR:-default}` in the `url` of a `.mcp.json`, but its docs do not list `oauth.clientId`, so the plugin does not use an env override.
 
-## New in 1.4.0
+## New in 1.6.0
+
+- **Communities hold courses.** Stronux now calls the program you sell a **community**, and the units inside it **courses** (they used to be "course" and "section"). The skills use the new tools: `create_community`, `update_community`, `get_community_structure`, `add_course`, `edit_course`, `reorder_courses`, `set_community_cover`, `set_course_image` and `update_bundle_communities`. The old tool names still answer as deprecated aliases, so nothing you saved breaks.
+- **Cover photos.** A community, guide, service or bundle cover can hold several photos and a video; Claude can add, replace, reorder and frame them (`edit_cover_media`), never remove them.
+- **The feed.** The `community` skill now reads and answers the feed of each community (`list_feed_activity`, `get_feed_post`, `mark_feed_seen`, `create_feed_post`, `reply_in_feed`) and says each author's level.
+- **Top members and who needs a hand.** The `stats` skill shows the leaderboard (`list_top_members`) and who is at risk in a community (`list_members_at_risk`). The `members` skill sends them a reminder (`send_nudge`) only after you say yes to the list.
+- **Your email list.** A new `audience` skill shows how the list is doing (`get_audience_stats`) and emails a group (leads, a waitlist, the members of a community or the buyers of an offer): Claude drafts it (`draft_audience_email`), shows how many people it reaches and sends it (`send_audience_email`) only after your yes.
+- **Uploads without a terminal.** Where Claude cannot run `curl` (claude.ai, Cowork, the phone), it opens the Stronux upload card (`open_file_uploader`) for covers, PDFs and photos of a post.
+- The MCP now has 68 tools (54 plus 14 deprecated aliases) and the plugin 10 skills. Claude still never deletes, hides or moderates anything, and never shows plan prices or upgrade links.
+
+## Before, in 1.4.0
 
 - **Connects to stronux.com.** The plugin now points to production (`https://stronux.com/api/mcp`). After updating, run `/mcp` -> Authenticate again.
 - **Several academies on one connection.** Claude starts by checking which academies you connected. If you have more than one, it asks in which to work (by name or handle, never by id) and does not mix them up. If one is not connected, it tells you how to add it.
@@ -63,6 +73,10 @@ The same plugin for ChatGPT lives next to the Claude one in `plugins/stronux/`, 
 
 Claude reads `.claude-plugin/plugin.json` and `.mcp.json`; ChatGPT reads `plugin.json` and `mcp.json`. The names do not clash, and `claude plugin validate --strict` accepts both side by side.
 
+### New in ChatGPT 1.1.0
+
+Same skills as Claude 1.6.0, in neutral words: communities that hold courses (new tool names; the old ones stay as deprecated aliases), the order and framing of cover photos, the feed of each community, top members and who needs a hand with reminders (`send_nudge`), and the email list (`audience` skill). The review test cases use the new tool names. In ChatGPT files are still uploaded in Stronux.
+
 ### Build the ChatGPT ZIP
 
 No dependencies, Node 22 or later:
@@ -81,7 +95,7 @@ This validates the package and writes `dist/stronux-chatgpt.zip` (`dist/` is git
 | `plugins/stronux/.mcp.json` | Connection to the Stronux MCP server (Claude) |
 | `plugins/stronux/plugin.json`, `mcp.json`, `assets/` | The ChatGPT listing, connection and logo |
 | `plugins/stronux/chatgpt-exclude.txt` | Skills left out of the ChatGPT ZIP |
-| `plugins/stronux/skills/` | `get-started`, `setup-offers`, `course`, `guide`, `service`, `bundle`, `space-link`, `stats`, `members`, `community` (shared) and `files-from-folder` (Claude only) |
+| `plugins/stronux/skills/` | `get-started`, `setup-offers`, `course`, `guide`, `service`, `bundle`, `space-link`, `stats`, `members`, `community`, `audience` (shared) and `files-from-folder` (Claude only) |
 | `scripts/build-chatgpt-zip.mjs` | Validates and builds `dist/stronux-chatgpt.zip` |
 | `tests/` | Checks run in CI with `claude plugin validate --strict` |
 

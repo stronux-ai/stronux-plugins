@@ -63,6 +63,8 @@ test('validate rejects forbidden keys, bad limits, wrong case counts and unknown
     assert.match(mutate((o) => { o.review.test_cases.positive.pop(); }), /exactly 5/);
     assert.match(mutate((o) => { o.review.test_cases.negative.pop(); }), /exactly 3/);
     assert.match(mutate((o) => { o.review.test_cases.positive[0].tools_triggered = 'delete_course'; }), /unknown tool/);
+    assert.match(mutate((o) => { o.review.test_cases.positive[0].tools_triggered = 'whoami, create_course'; }), /deprecated alias/);
+    assert.match(mutate((o) => { o.review.test_cases.positive[0].tools_triggered = 'whoami, upload_file'; }), /card-only/);
     assert.match(mutate((o) => { o.review.test_credentials = {}; }), /test_credentials/);
     assert.match(mutate((o) => { o.review.reviewer_instructions = 'x'; }), /reviewer_instructions/);
     assert.match(mutate((o, p) => { p.apps = []; }), /apps/);
@@ -106,7 +108,7 @@ test('shared skills name no client and no curl; files-from-folder is the only Cl
 
 test('Claude keeps its upload steps: files-from-folder carries every upload tool and the others point to it', () => {
   const text = readFileSync(join(skillsDir, 'files-from-folder', 'SKILL.md'), 'utf8');
-  for (const t of ['create_lesson_video_upload', 'get_lesson_video_status', 'prepare_material_upload', 'attach_material', 'prepare_guide_upload', 'prepare_image_upload', 'set_course_cover', 'set_section_cover', 'set_offer_cover', 'create_space_link', 'set_cover_framing', 'get_cover']) {
+  for (const t of ['create_lesson_video_upload', 'get_lesson_video_status', 'prepare_material_upload', 'attach_material', 'prepare_guide_upload', 'prepare_image_upload', 'set_community_cover', 'set_course_image', 'set_offer_cover', 'edit_cover_media', 'create_space_link', 'set_cover_framing', 'get_cover', 'open_file_uploader']) {
     assert.ok(text.includes('`' + t + '`'), t);
   }
   for (const s of ['course', 'guide', 'service', 'bundle', 'space-link', 'setup-offers']) {
