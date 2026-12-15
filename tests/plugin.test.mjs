@@ -3,38 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOOLS, DEPRECATED_ALIASES, CARD_ONLY } from '../scripts/mcp-tools.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const plugin = join(root, 'plugins', 'stronux');
 const skillsDir = join(plugin, 'skills');
 const skills = readdirSync(skillsDir);
-
-// The 68 tools of the Stronux MCP in stronux_repo main (apps/academy/src/backend/mcp-connection/test/contract-snapshot.json).
-// Update by hand when the MCP changes: that is the signal to review the skills.
-const TOOLS = new Set([
-  'whoami', 'list_offers', 'get_community_structure', 'get_course_structure', 'create_community', 'create_course',
-  'update_community', 'update_course', 'add_course', 'add_section', 'edit_course', 'update_section', 'reorder_courses',
-  'reorder_sections', 'add_lesson', 'update_lesson_text', 'set_lesson_video_link', 'reorder_lessons', 'create_lesson_video_upload',
-  'get_lesson_video_status', 'prepare_material_upload', 'attach_material', 'prepare_image_upload', 'set_community_cover',
-  'set_course_cover', 'set_course_image', 'set_section_cover', 'set_price', 'create_guide', 'prepare_guide_upload',
-  'create_service', 'set_service_booking', 'create_bundle', 'update_bundle_communities', 'update_bundle_courses', 'update_offer',
-  'set_offer_cover', 'publish_offer', 'show_lessons', 'create_space_link', 'get_academy_stats', 'list_member_changes',
-  'list_member_joins', 'list_top_members', 'list_members_at_risk', 'send_nudge', 'get_cover', 'set_cover_framing',
-  'edit_cover_media', 'preview_member_invites', 'invite_members', 'describe_staff_roles', 'invite_staff', 'list_feed_activity',
-  'list_community_activity', 'mark_feed_seen', 'mark_community_seen', 'get_feed_post', 'get_community_post', 'create_feed_post',
-  'create_community_post', 'reply_in_feed', 'reply_in_community', 'get_audience_stats', 'draft_audience_email', 'send_audience_email',
-  'open_file_uploader', 'upload_file',
-]);
-
-// Old names that still answer as "Deprecated alias of <new>" (mcp-tool-aliases.js, comunidades fase 05). Skills use the new ones.
-const DEPRECATED_ALIASES = new Set([
-  'get_course_structure', 'create_course', 'update_course', 'add_section', 'update_section', 'reorder_sections',
-  'set_course_cover', 'set_section_cover', 'update_bundle_courses',
-  'list_community_activity', 'mark_community_seen', 'get_community_post', 'create_community_post', 'reply_in_community',
-]);
-
-// Only the Stronux upload card calls this one; Claude never does.
-const CARD_ONLY = new Set(['upload_file']);
 
 test('68 known tools, 14 of them deprecated aliases', () => {
   assert.equal(TOOLS.size, 68);
@@ -42,8 +16,8 @@ test('68 known tools, 14 of them deprecated aliases', () => {
   for (const a of DEPRECATED_ALIASES) assert.ok(TOOLS.has(a), a);
 });
 
-test('the ten skills exist', () => {
-  assert.deepEqual([...skills].sort(), ['audience', 'bundle', 'community', 'course', 'guide', 'members', 'service', 'setup-offers', 'space-link', 'stats']);
+test('the twelve skills exist (ten of Claude + get-started + files-from-folder)', () => {
+  assert.deepEqual([...skills].sort(), ['audience', 'bundle', 'community', 'course', 'files-from-folder', 'get-started', 'guide', 'members', 'service', 'setup-offers', 'space-link', 'stats']);
 });
 
 test('frontmatter has only name and description', () => {
@@ -90,7 +64,8 @@ test('every current tool except whoami-only and card-only ones is covered by som
 test('every skill carries the whoami and space_id rule; community marks with mark_token; no marked_read', () => {
   for (const s of skills) {
     const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8');
-    assert.ok(text.includes('`whoami`') && text.includes('`space_id`'), `${s}: needs whoami and space_id`);
+    // get-started only calls whoami (no other tool), so it has no space_id to pass.
+    assert.ok(text.includes('`whoami`') && (s === 'get-started' || text.includes('`space_id`')), `${s}: needs whoami and space_id`);
     assert.ok(!text.includes('marked_read'), `${s}: marked_read is gone`);
   }
   const community = readFileSync(join(skillsDir, 'community', 'SKILL.md'), 'utf8');
@@ -155,8 +130,8 @@ test('nothing from a test environment ships in the repo', () => {
   }
 });
 
-test('plugin contains only plugin.json, .mcp.json and skills (D1)', () => {
-  assert.deepEqual(readdirSync(plugin).sort(), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'icon.png', 'skills']);
+test('plugin contains only the Claude files, the ChatGPT files and skills (D1)', () => {
+  assert.deepEqual(readdirSync(plugin).sort(), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'assets', 'chatgpt-exclude.txt', 'icon.png', 'mcp.json', 'plugin.json', 'skills']);
   for (const d of ['commands', 'agents', 'hooks', 'bin']) assert.ok(!existsSync(join(plugin, d)), d);
 });
 

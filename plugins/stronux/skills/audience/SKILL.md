@@ -15,7 +15,7 @@ These tools need the permission to manage people in the academy (`forbidden` oth
 
 - `get_audience_stats`: how the list is doing this week. Read only.
 - `draft_audience_email`: prepares an email and says how many people it reaches. Sends and saves nothing. Read only.
-- `send_audience_email`: sends it, now or at a set time. It emails real people and cannot be undone, so it needs the person's yes in the chat and Publish on (the app may also ask the person to allow it: say it once).
+- `send_audience_email`: sends it, now or at a set time. It emails real people and cannot be undone, so it needs the person's yes in the chat and Publish on (your AI app may also ask the person to confirm it: say it once).
 
 ## How the list is doing
 
