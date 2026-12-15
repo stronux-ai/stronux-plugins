@@ -3,17 +3,21 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOOLS } from '../scripts/mcp-tools.mjs';
+import { TOOLS, DEPRECATED_ALIASES, CARD_ONLY } from '../scripts/mcp-tools.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const plugin = join(root, 'plugins', 'stronux');
 const skillsDir = join(plugin, 'skills');
 const skills = readdirSync(skillsDir);
 
-test('45 known tools', () => assert.equal(TOOLS.size, 45));
+test('68 known tools, 14 of them deprecated aliases', () => {
+  assert.equal(TOOLS.size, 68);
+  assert.equal(DEPRECATED_ALIASES.size, 14);
+  for (const a of DEPRECATED_ALIASES) assert.ok(TOOLS.has(a), a);
+});
 
-test('the eleven skills exist (nine of Claude + get-started + files-from-folder)', () => {
-  assert.deepEqual([...skills].sort(), ['bundle', 'community', 'course', 'files-from-folder', 'get-started', 'guide', 'members', 'service', 'setup-offers', 'space-link', 'stats']);
+test('the twelve skills exist (ten of Claude + get-started + files-from-folder)', () => {
+  assert.deepEqual([...skills].sort(), ['audience', 'bundle', 'community', 'course', 'files-from-folder', 'get-started', 'guide', 'members', 'service', 'setup-offers', 'space-link', 'stats']);
 });
 
 test('frontmatter has only name and description', () => {
@@ -27,14 +31,33 @@ test('frontmatter has only name and description', () => {
   }
 });
 
-test('tool names in backticks exist', () => {
-  const toolLike = /^(whoami|(?:create|add|update|set|get|list|prepare|attach|publish|show|reorder|preview|invite|describe)_[a-z_]+|mark_community_seen)$/;
+// Words in backticks that look like a tool but are fields, values or error codes.
+const NOT_TOOLS = new Set([
+  'publish_enabled', // whoami field
+  'set_password', // email_sent value
+  'invite_failed', 'mark_failed', 'publish_disabled', // error codes
+  'mark_token', 'mark_token_other_academy', 'mark_token_too_old', // the token of list_feed_activity and its errors
+  'add_image', // an op of edit_cover_media
+]);
+
+test('tool names in backticks exist and none is a deprecated alias or card-only', () => {
+  const toolLike = /^(whoami|(?:create|add|update|set|get|list|prepare|attach|publish|show|reorder|preview|invite|describe|edit|mark|reply|send|draft|open)_[a-z_]+|upload_file)$/;
   for (const s of skills) {
     const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8');
     for (const [, name] of text.matchAll(/`([a-z_]+)`/g)) {
-      if (!toolLike.test(name) || name === 'publish_enabled' || name === 'set_password' || name === 'invite_failed') continue; // publish_enabled is a whoami field; set_password is an email_sent value; invite_failed is an error code
+      if (!toolLike.test(name) || NOT_TOOLS.has(name)) continue;
       assert.ok(TOOLS.has(name), `${s}: unknown tool ${name}`);
+      assert.ok(!DEPRECATED_ALIASES.has(name), `${s}: ${name} is a deprecated alias, use the new name`);
+      assert.ok(!CARD_ONLY.has(name), `${s}: ${name} is only for the upload card`);
     }
+  }
+});
+
+test('every current tool except whoami-only and card-only ones is covered by some skill', () => {
+  const all = skills.map((s) => readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8')).join('\n');
+  for (const t of TOOLS) {
+    if (DEPRECATED_ALIASES.has(t) || CARD_ONLY.has(t)) continue;
+    assert.ok(all.includes('`' + t + '`'), `no skill names ${t}`);
   }
 });
 
@@ -46,9 +69,28 @@ test('every skill carries the whoami and space_id rule; community marks with mar
     assert.ok(!text.includes('marked_read'), `${s}: marked_read is gone`);
   }
   const community = readFileSync(join(skillsDir, 'community', 'SKILL.md'), 'utf8');
-  assert.ok(community.includes('mark_community_seen') && community.includes('mark_token'));
+  assert.ok(community.includes('mark_feed_seen') && community.includes('mark_token'));
   const setup = readFileSync(join(skillsDir, 'setup-offers', 'SKILL.md'), 'utf8');
   for (const e of ['space_choice_required', 'space_not_connected', 'space_mismatch']) assert.ok(setup.includes(e), e);
+});
+
+test('tools that write to people need the yes: the skill shows the draft and sends person_confirmed', () => {
+  const where = { send_nudge: 'members', create_feed_post: 'community', reply_in_feed: 'community', send_audience_email: 'audience' };
+  for (const [tool, s] of Object.entries(where)) {
+    const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8');
+    assert.ok(text.includes('`' + tool + '`'), `${s} names ${tool}`);
+    assert.ok(text.includes('`person_confirmed: true`') || text.includes('`person_confirmed`'), `${s}: person_confirmed`);
+    assert.match(text, /yes/i, `${s}: asks for the yes`);
+  }
+});
+
+test('upgrade_url and plan prices are never shown', () => {
+  for (const s of skills) {
+    const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8');
+    for (const m of text.matchAll(/upgrade_url/g)) {
+      assert.match(text.slice(Math.max(0, m.index - 20), m.index), /Never show `$/, `${s}: upgrade_url only in a "Never show" rule`);
+    }
+  }
 });
 
 test('forbidden words', () => {

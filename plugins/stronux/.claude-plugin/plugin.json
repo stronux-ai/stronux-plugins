@@ -1,8 +1,8 @@
 {
   "name": "stronux",
   "displayName": "Stronux",
-  "version": "1.5.0",
-  "description": "Turn the files you already have into Stronux offers: courses, guides, services, bundles and space links. Claude never deletes and only publishes when you say yes.",
+  "version": "1.6.0",
+  "description": "Turn the files you already have into Stronux offers (communities with their courses, guides, services, bundles and space links), and run your academy: feed, members, nudges and emails to your list. Claude never deletes and only acts on people or publishes when you say yes.",
   "author": {
     "name": "Stronux",
     "url": "https://stronux.com"

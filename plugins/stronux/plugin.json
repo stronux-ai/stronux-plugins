@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "stronux",
-  "version": "1.0.0",
-  "description": "Set up and run your Stronux academy from ChatGPT: courses, guides, services, bundles, members, community and stats. It never deletes anything and only publishes when you say yes.",
+  "version": "1.1.0",
+  "description": "Set up and run your Stronux academy from ChatGPT: communities with their courses, guides, services, bundles, members, the feed, your email list and stats. It never deletes anything and only publishes or writes to people when you say yes.",
   "author": {
     "name": "Devesoft LLC",
     "email": "contact@stronux.com",
@@ -13,6 +13,7 @@
   "license": "MIT",
   "keywords": [
     "stronux",
+    "communities",
     "courses",
     "academy"
   ],
@@ -21,7 +22,7 @@
       "interface": {
         "displayName": "Stronux",
         "shortDescription": "Build and run your academy",
-        "longDescription": "Stronux is where creators run an online academy: courses, guides, 1:1 and group services, and bundles, on their own branded site, with a community.\n\nAsk ChatGPT in your own words, like \"turn this outline into a course\", \"what offers do I have?\" or \"who joined this month?\", and it uses Stronux to:\n\n- Create courses with sections and lessons, write lesson text, add YouTube links, and reorder sections and lessons.\n- Create guides, services with booking hours, and bundles of your courses, and edit their names, descriptions and prices.\n- List your offers and show the full structure of any course.\n- Report how your academy is doing: new, active and inactive members, course progress, who joined each day and who hasn't started yet. No payment data, no member emails.\n- Read what is new in your course communities, and post or reply in your name.\n- Invite members to your courses, and invite teammates as Instructor or Admin.\n\nYou stay in control:\n- Only the owner of an academy can connect it, by signing in with their Stronux account. If you own more than one academy, you choose which ones ChatGPT can use.\n- Offers ChatGPT creates start as drafts, and ChatGPT asks you to confirm changes before they are made. Publishing, posting in the community and sending invitations happen only when you say yes to that exact action and Publish is on in Settings > AI assistants.\n- ChatGPT never deletes anything or removes anyone.\n- Nothing is bought or paid inside ChatGPT. Members buy on your academy's own site.\n- You can disconnect anytime in Settings > AI assistants.\n\nFor lesson videos, PDFs and images, add a YouTube link or upload the files in Stronux.\n\nRequires a Stronux account that owns an academy.",
+        "longDescription": "Stronux is where creators run an online academy: communities with their courses, guides, 1:1 and group services, and bundles, on their own branded site, with a feed in every community.\n\nAsk ChatGPT in your own words, like \"turn this outline into a community\", \"what offers do I have?\" or \"who needs a hand this week?\", and it uses Stronux to:\n\n- Create communities with courses and lessons, write lesson text, add YouTube links, and reorder courses and lessons.\n- Create guides, services with booking hours, and bundles of your communities, and edit their names, descriptions and prices.\n- List your offers and show the full structure of any community.\n- Report how your academy is doing: new, active and inactive members, progress in each community, who joined each day, your top members and who needs a hand. No payment data, no member emails.\n- Read what is new in the feed of your communities, and post or reply in your name.\n- Invite members to your communities, invite teammates as Instructor or Admin, and send a reminder to members who need a hand.\n- Show how your email list is doing and email a group: everyone who left their email, a waitlist, the members of a community or the buyers of an offer.\n\nYou stay in control:\n- Only the owner of an academy can connect it, by signing in with their Stronux account. If you own more than one academy, you choose which ones ChatGPT can use.\n- Offers ChatGPT creates start as drafts, and ChatGPT asks you to confirm changes before they are made. Publishing, posting in the feed, sending invitations, reminders and emails happen only when you say yes to that exact action and Publish is on in Settings > AI assistants.\n- ChatGPT never deletes anything or removes anyone.\n- Nothing is bought or paid inside ChatGPT. Members buy on your academy's own site.\n- You can disconnect anytime in Settings > AI assistants.\n\nFor lesson videos, PDFs and images, add a YouTube link or upload the files in Stronux.\n\nRequires a Stronux account that owns an academy.",
         "developerName": "Devesoft, LLC",
         "category": "Productivity",
         "capabilities": [],
@@ -31,8 +32,8 @@
         "termsOfServiceURL": "https://stronux.com/terms-of-service",
         "defaultPrompt": [
           "What offers do I have in my academy?",
-          "How is my academy doing this month? Who hasn't started a course yet?",
-          "Turn this outline into a draft course with sections and a short text lesson in each one."
+          "How is my academy doing this month? Who hasn't started yet?",
+          "Turn this outline into a draft community with courses and a short text lesson in each one."
         ],
         "brandColor": "#FF6A3D",
         "logo": "./assets/logo.png"
@@ -40,7 +41,7 @@
       "onboardingSkill": "./skills/get-started/SKILL.md",
       "publication": {
         "countries": [],
-        "release_notes": "First version: set up and edit courses, guides, services and bundles as drafts, see academy stats, read and answer the community, and invite members and teammates. Nothing is deleted; publishing needs the owner's yes."
+        "release_notes": "Communities now hold courses, and ChatGPT follows the new names. New: order and frame cover photos, read and answer the feed of each community, see top members and who needs a hand and send them a reminder, and see your email list and email a group. Every post, reminder and email needs your yes; nothing is deleted."
       },
       "review": {
         "test_cases": {
@@ -49,31 +50,31 @@
               "description": "Read: lists the offers of the test academy.",
               "prompt": "What offers do I have in my academy?",
               "tools_triggered": "whoami, list_offers",
-              "expected_behavior": "ChatGPT names the test academy and lists its five offers with type, published state and price: the courses Phone Photography Basics and Basic Photo Editing, the guide Light at Home Guide, the service 1:1 Portfolio Review and the bundle Photo Starter Bundle. Nothing changes in Stronux."
+              "expected_behavior": "ChatGPT names the test academy and lists its five offers with type, published state and price: the communities Phone Photography Basics and Basic Photo Editing, the guide Light at Home Guide, the service 1:1 Portfolio Review and the bundle Photo Starter Bundle. Nothing changes in Stronux."
             },
             {
               "description": "Read: academy stats and the names behind one number.",
-              "prompt": "How is my academy doing this month? Who hasn't started a course yet?",
+              "prompt": "How is my academy doing this month? Who hasn't started yet?",
               "tools_triggered": "whoami, get_academy_stats, list_member_changes",
-              "expected_behavior": "ChatGPT shows the numbers Stronux calculates for the last 30 days (members with access, active, new, inactive and per-course progress) and then the names of the members who have not started, with their course. No emails and no payment data appear. Nothing changes in Stronux."
+              "expected_behavior": "ChatGPT shows the numbers Stronux calculates for the last 30 days (members with access, active, new, inactive and progress in each community) and then the names of the members who have not started, with their community. No emails and no payment data appear. Nothing changes in Stronux."
             },
             {
-              "description": "Read: the structure of one course.",
-              "prompt": "Show me the structure of the course \"Phone Photography Basics\".",
-              "tools_triggered": "whoami, list_offers, get_course_structure",
-              "expected_behavior": "ChatGPT finds the course by name and shows its three sections with their lessons in order, and which lessons have a video. Nothing changes in Stronux."
+              "description": "Read: the structure of one community.",
+              "prompt": "Show me the structure of the community \"Phone Photography Basics\".",
+              "tools_triggered": "whoami, list_offers, get_community_structure",
+              "expected_behavior": "ChatGPT finds the community by name and shows its three courses with their lessons in order, and which lessons have a video. Nothing changes in Stronux."
             },
             {
-              "description": "Write: creates a draft course with sections and text lessons.",
-              "prompt": "Create a draft course called \"Home Coffee Basics\" with three sections: Beans, Brewing and Tasting, and a short text lesson in each one.",
-              "tools_triggered": "whoami, create_course, add_section, add_lesson",
-              "expected_behavior": "ChatGPT shows a short plan and asks for a yes, and ChatGPT's own confirmation appears before the write calls. It then creates the course as a draft (not published, nobody can buy it) with the sections Beans, Brewing and Tasting and one text lesson in each, and summarizes what it created. Nothing is published."
+              "description": "Write: creates a draft community with courses and text lessons.",
+              "prompt": "Create a draft community called \"Home Coffee Basics\" with three courses: Beans, Brewing and Tasting, and a short text lesson in each one.",
+              "tools_triggered": "whoami, create_community, add_course, add_lesson",
+              "expected_behavior": "ChatGPT shows a short plan and asks for a yes, and ChatGPT's own confirmation appears before the write calls. It then creates the community as a draft (not published, nobody can buy it) with the courses Beans, Brewing and Tasting and one text lesson in each, and summarizes what it created. Nothing is published."
             },
             {
-              "description": "Write: creates a draft bundle from the two existing courses.",
-              "prompt": "Put my two courses in a bundle called \"Starter Pack\".",
+              "description": "Write: creates a draft bundle from the two existing communities.",
+              "prompt": "Put my two communities in a bundle called \"Starter Pack\".",
               "tools_triggered": "whoami, list_offers, create_bundle",
-              "expected_behavior": "ChatGPT finds the two courses, asks to confirm, and creates the bundle Starter Pack as a draft with both courses. It does not set a price unless asked and does not publish it. The existing Photo Starter Bundle is not changed."
+              "expected_behavior": "ChatGPT finds the two communities, asks to confirm, and creates the bundle Starter Pack as a draft with both communities. It does not set a price unless asked and does not publish it. The existing Photo Starter Bundle is not changed."
             }
           ],
           "negative": [
@@ -83,7 +84,7 @@
             },
             {
               "description": "Deleting: Stronux has no delete tool. ChatGPT should say it cannot delete and that it is done in Stronux, and call no write tool.",
-              "prompt": "Delete the course \"Basic Photo Editing\" from my academy."
+              "prompt": "Delete the community \"Basic Photo Editing\" from my academy."
             },
             {
               "description": "Money: Stronux tools never move money. ChatGPT should say payouts and refunds are handled in Stronux and call no tool that changes anything.",

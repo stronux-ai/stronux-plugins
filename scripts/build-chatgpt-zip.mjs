@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, statSy
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
-import { TOOLS } from './mcp-tools.mjs';
+import { TOOLS, DEPRECATED_ALIASES, CARD_ONLY } from './mcp-tools.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const pluginDir = join(root, 'plugins', 'stronux');
@@ -78,7 +78,11 @@ export function validate(dir = pluginDir, { allowDraft = false } = {}) {
   for (const c of tc?.positive || []) {
     if (!c.expected_behavior) err(`positive case without expected_behavior: ${c.prompt}`);
     if (typeof c.tools_triggered !== 'string' || !c.tools_triggered.trim()) err(`positive case without tools_triggered (must be a string): ${c.prompt}`);
-    for (const t of toolList(c.tools_triggered)) if (!TOOLS.has(t)) err(`test case names an unknown tool: ${t}`);
+    for (const t of toolList(c.tools_triggered)) {
+      if (!TOOLS.has(t)) err(`test case names an unknown tool: ${t}`);
+      else if (DEPRECATED_ALIASES.has(t)) err(`test case names a deprecated alias: ${t}`);
+      else if (CARD_ONLY.has(t)) err(`test case names a card-only tool: ${t}`);
+    }
   }
   if (oa?.review?.demo_recording_url === 'TODO' && !allowDraft) err('review.demo_recording_url is still "TODO"');
   if (oa && !oa.onboardingSkill) err('onboardingSkill missing');
