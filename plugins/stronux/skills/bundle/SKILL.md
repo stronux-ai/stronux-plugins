@@ -8,8 +8,8 @@ description: Use when the person asks to group two or more existing communities 
 Follow the `setup-offers` skill first (folder reading, plan, rules, including `whoami` and `space_id` on every call). Then:
 
 1. `list_offers` to find the communities and guides by name. A bundle needs two or more items in total (communities plus guides). If one is missing, build it first with the `course` or `guide` skill or ask the person.
-2. A guide can go in a bundle only if it is already published and has a price (`guide_not_ready` otherwise: publish it with a price first, then retry).
-3. `create_bundle` with name, description, `course_ids` (the community ids) and `guide_ids` (the guide ids, optional; a bundle of only guides is fine). If the name is used (`name_taken`) ask for another.
+2. A guide can go in a bundle only if it is already published and has a price (`guide_not_ready` otherwise: publish it with the `guide` skill first, with the person's yes naming the guide and a price, then retry).
+3. `create_bundle` with name, description, `course_ids` (the community ids; send `[]` for a bundle of only guides) and `guide_ids` (the guide ids, optional). If the name is used (`name_taken`) ask for another.
 4. Cover with `set_offer_cover` (see images in `setup-offers`), then frame it with `set_cover_framing` (target offer) and say so in the summary. More photos: `edit_cover_media`. Texts with `update_offer`.
 5. `set_price`.
 6. Summary, in draft.
