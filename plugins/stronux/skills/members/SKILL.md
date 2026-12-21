@@ -1,9 +1,9 @@
 ---
 name: members
-description: Use when the person asks to invite or enroll people in a community ("enroll these 3 people in Portrait", "invita a estas personas a mi comunidad", "dale acceso a ana@example.com", "add these members to Photography Basics"), to invite someone to the team as an instructor or admin ("invita a Ana como instructora", "add Luis as an admin", "what can an instructor do"), or to send a reminder to members who need a hand ("send them a nudge", "remind the inactive members", "mándales un recordatorio a los que están inactivos").
+description: Use when the person asks to invite, enroll or give access to people in a community, course or service, with or without an end date ("enroll these 3 people in Portrait", "invita a estas personas a mi comunidad", "dale acceso a ana@example.com por 3 meses", "give Luis access until June 30", "add these members to Photography Basics"), to invite someone to the team as an instructor or admin ("invita a Ana como instructora", "add Luis as an admin", "what can an instructor do"), or to send a reminder to members who need a hand ("send them a nudge", "remind the inactive members", "mándales un recordatorio a los que están inactivos").
 ---
 
-# Invite members and staff, and send nudges
+# Give access to members, invite staff, and send nudges
 
 This sends real emails and uses plan seats, so it only happens after the person says yes to the exact list. Answer in the language the person writes in.
 
@@ -16,31 +16,37 @@ To see who is at risk of leaving (read only), use `list_members_at_risk` as the 
 ## Tools
 
 - `preview_member_invites`: shows what would happen for each person. Writes nothing and sends nothing.
-- `invite_members`: invites the approved list. Needs Publish on in Settings > AI assistants (if the answer says Publish is turned off, tell the person to invite from Stronux, Members, or to turn Publish on; do not try again).
+- `invite_members`: gives access to the approved list (the same as Members > Give access in Stronux). Needs Publish on in Settings > AI assistants (if the answer says Publish is turned off, tell the person to invite from Stronux, Members, or to turn Publish on; do not try again).
 
 ## The flow, always in this order
 
-1. **Get the list.** Emails (and names if they have them) and the communities. Take the community ids from `list_offers`; if a community name is ambiguous, ask which one. Never guess an email or a community.
-2. **Preview first.** Call `preview_member_invites` with the people and `course_ids` (the community ids). Never call `invite_members` without a preview of that same list.
+1. **Get the list.** Emails (and names if they have them), what they get and, if the person says so, until when. Take the ids from `list_offers`; if a name is ambiguous, ask which one. Never guess an email or an offer.
+   - **With an end date, or for a course or service:** send `offer_id`, the id of ONE individual offer (type `course` or `service` in `list_offers`), and `expires`. Bundles and guides cannot be given: give each community or service of the bundle instead. A draft offer cannot be given (`offer_not_published`): publish it first.
+   - **Without an end date:** `course_ids` (the community ids) still works. Each community needs its published individual offer: if it has none, the answer is `offer_required`; tell the person to create the offer first (see `setup-offers`).
+   - Never send `offer_id` and `course_ids` together, and never `expires` with `course_ids`.
+   - **`expires`** is only what the person asked: `{ "kind": "months", "months": 1 | 3 | 6 | 12 | 36 }` (counted from today), `{ "kind": "date", "ends_on": "YYYY-MM-DD" }` (until the end of that day, in the future) or `{ "kind": "none" }` (no end date). If the person said nothing about an end date, **leave `expires` out**: that never touches an end date someone already has. Only an explicit "no end date" (`none`) removes one: do not send it unless they said so.
+2. **Preview first.** Call `preview_member_invites` with the people and `offer_id` + `expires` (or `course_ids`). Never call `invite_members` without a preview of that same list and dates.
 3. **Show the whole table**, one row per person: email, community, what happens and which email they get.
    - `will_get_access` + `set_password`: new person, gets an email to create their password.
    - `will_get_access` + `access_added`: already has an account, gets an email saying they have access to a new community.
    - `will_get_access` + `unknown`: Stronux could not tell which email; they can still be invited.
-   - `already_has_access`: they already have it. Nothing happens and they get no email.
-   - `cannot_invite` with a `reason`: `invalid_email` (ask for the right one), `staff_user` (they already work in this academy as staff: they are not invited as a member; to invite someone to the team use `invite_staff`, see the Staff section), `duplicate` (the same email twice).
+   - `already_has_access`: they already have it. Nothing happens and they get no email. With `offer_id` it carries `expires_at` (their current end date, or none) and, if `reason` is `paid`, they paid for it: it is never touched.
+   - `will_update_end_date` (only with `offer_id` and `expires`): they have access given by the owner and the end date would change to `expires_at` (null = no end date). Say it plainly ("Ana's access would now end on June 30 instead of September 1").
+   - `keeps_no_end` (`reason`: `no_end_date_kept`): they have access with no end date and keep it. Say so and ask if they want the date on them too: only then send `override_no_end: true`.
+   - `cannot_invite` with a `reason`: `offer_required` (the community has no published individual offer: nobody can be invited until the person creates it), `invalid_email` (ask for the right one), `staff_user` (they already work in this academy as staff: they are not invited as a member; to invite someone to the team use `invite_staff`, see the Staff section), `duplicate` (the same email twice).
    - `missing_course_ids`: they have some of the communities; only the missing ones are added.
    - `plan`: if there is a limit, say it ("500 seats, 132 used, 134 after this"). If `after` is above `limit`, the list does not fit: say so ("your plan allows 500 and this would make 503") and offer "I can invite the first N" (N = the seats left, counting only people who would get access, in the order of the list), or say the plan is changed in Stronux. Never accept an overage with a cost; if they pick the first N, preview that shorter list and ask for the yes again.
-   - Always say: "Access is free and does not expire." and "Emails cannot be taken back once they are sent."
-4. **Ask for the yes** to that list ("Should I invite the N people?"). Only after they say yes to it, call `invite_members` with the same people and communities and `person_confirmed: true`. If the list changes in any way, preview again and ask again.
-5. **Report what happened**, from the answer and not from the preview: `invited`, `already_has_access`, `failed` (with `error`) and `not_attempted`.
+   - Say when it ends (`expires_at` of the preview, or "it does not end" with no date) and: "This access is free: it is not a payment." and "Emails cannot be taken back once they are sent."
+4. **Ask for the yes** to that list ("Should I invite the N people?"). Only after they say yes to it, call `invite_members` with the same people, offer or communities, end date and `person_confirmed: true`. If the list changes in any way, preview again and ask again.
+5. **Report what happened**, from the answer and not from the preview: `invited`, `end_date_updated`, `kept_no_end`, `already_has_access`, `already_paid`, `failed` (with `error`) and `not_attempted`. `warning: follow_up_failed` means the access was given but a follow-up step (membership or email) did not finish: say so; do not give it again.
 
 ## Rules
 
-- **20 people at a time.** For more, preview, confirm and invite 20 at a time, and say so ("I will do it in 2 rounds of 20").
+- **50 people at a time.** For more, preview, confirm and give access 50 at a time, and say so ("I will do it in 2 rounds of 50").
 - **Someone who already has access gets nothing.** Say it in the table; never invite them again to "resend".
-- **One person failing does not stop the list.** Report each failure in its own words: `staff_user`, `email_linked_to_other_account`, `invalid_email`, `invite_failed`.
-- **A full plan** (`plan_limit_reached`, with `limit`) stops the list there. The next people come back as `not_attempted`: say who was not invited and that the plan is changed in Stronux. Never show `upgrade_url`, the price of a Stronux plan or any billing or checkout link.
-- **Never remove access, set an end date, import a file or resend an invitation.** Those are done in Stronux, Members. If the person asks, say so.
+- **One person failing does not stop the list.** Report each failure in its own words: `staff_user`, `email_linked_to_other_account`, `invalid_email`, `offer_required`, `invite_failed`.
+- **A full plan** (`plan_limit_reached`, with `limit`) leaves out the people it cannot fit (with `course_ids` the list stops there and the next ones come back as `not_attempted`): say who was not given access and that the plan is changed in Stronux. Never show `upgrade_url`, the price of a Stronux plan or any billing or checkout link.
+- **Never remove access, import a file or resend an invitation.** Those are done in Stronux, Members. If the person asks, say so. The end date is only set when giving access (`expires`); what someone paid for is never changed.
 - **Only emails the person gave you.** Never add a name, an id or anything else about a person that you were not given.
 
 ## Staff: invite someone to the team
