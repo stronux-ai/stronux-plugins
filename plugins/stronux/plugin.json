@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "stronux",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Set up and run your Stronux academy from ChatGPT: communities with their courses, guides, services, bundles, members, the feed, your email list and stats. It never deletes anything and only publishes or writes to people when you say yes.",
   "author": {
     "name": "Devesoft LLC",

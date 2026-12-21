@@ -38,7 +38,13 @@ claude mcp add --transport http <name> <url> --scope user
 
 Use a `<name>` other than `stronux` so it does not clash with the plugin's server, then `/mcp` -> Authenticate. If that environment asks for its own OAuth client, add `--client-id <client id the team gives you>`. Claude Code can expand `${VAR:-default}` in the `url` of a `.mcp.json`, but its docs do not list `oauth.clientId`, so the plugin does not use an env override.
 
-## New in 1.6.0
+## New in 1.7.0
+
+- **Give access with an end date.** The `members` skill gives people a community, course or service for free, with no end date, for 1, 3, 6, 12 or 36 months, or until a date. Claude shows who gets what and until when, and waits for your yes.
+- **50 people at a time** (it was 20).
+- **Guides in bundles.** The `bundle` skill can include published guides with a price.
+
+## Before, in 1.6.0
 
 - **Communities hold courses.** Stronux now calls the program you sell a **community**, and the units inside it **courses** (they used to be "course" and "section"). The skills use the new tools: `create_community`, `update_community`, `get_community_structure`, `add_course`, `edit_course`, `reorder_courses`, `set_community_cover`, `set_course_image` and `update_bundle_communities`. The old tool names still answer as deprecated aliases, so nothing you saved breaks.
 - **Cover photos.** A community, guide, service or bundle cover can hold several photos and a video; Claude can add, replace, reorder and frame them (`edit_cover_media`), never remove them.
