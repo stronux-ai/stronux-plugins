@@ -156,7 +156,7 @@ test('nothing from a test environment ships in the repo', () => {
 });
 
 test('plugin contains only plugin.json, .mcp.json and skills (D1)', () => {
-  assert.deepEqual(readdirSync(plugin).sort(), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'icon.png', 'skills']);
+  assert.deepEqual(readdirSync(plugin).sort(), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'skills']);
   for (const d of ['commands', 'agents', 'hooks', 'bin']) assert.ok(!existsSync(join(plugin, d)), d);
 });
 
@@ -175,6 +175,7 @@ test('directory listing fields (icon, URLs, version) and README/LICENSE in the p
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
   assert.equal(p.homepage, 'https://stronux.com/claude');
   assert.equal(p.documentationUrl, 'https://stronux.com/claude');
+  assert.equal(p.icon, './.claude-plugin/icon.png');
   assert.ok(existsSync(join(plugin, p.icon)), 'icon file exists');
   for (const k of ['supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']) assert.match(p[k], /^https:\/\//, k);
   assert.ok(p.author && p.author.name);
