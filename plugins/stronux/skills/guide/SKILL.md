@@ -1,6 +1,6 @@
 ---
 name: guide
-description: Creates or edits a guide (a downloadable file offer) in Stronux: its name, description, price and file. Use when the person asks for a guide or ebook in Stronux ("make a guide called Weekly Planning Template", "set the price of my ebook").
+description: Creates or edits a guide (a downloadable file offer) in Stronux, with its name, description, price and file. Use when the person asks for a guide or ebook in Stronux ("make a guide called Weekly Planning Template", "set the price of my ebook").
 ---
 
 # Guide

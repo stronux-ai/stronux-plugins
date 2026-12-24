@@ -1,6 +1,6 @@
 ---
 name: stats
-description: Reports how the person's Stronux academy is doing: who joined, who left, who is inactive or at risk, and the top members. Use when they ask about their Stronux academy's numbers or members ("how is my academy doing this month", "who joined last week"). For the owner only; no payment data and no member emails.
+description: Reports how the person's Stronux academy is doing, such as who joined, who left, who is inactive or at risk, and the top members. Use when they ask about their Stronux academy's numbers or members ("how is my academy doing this month", "who joined last week"). For the owner only; no payment data and no member emails.
 ---
 
 # Academy stats

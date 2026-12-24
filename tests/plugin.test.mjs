@@ -20,6 +20,19 @@ test('the twelve skills exist (ten of Claude + get-started + files-from-folder)'
   assert.deepEqual([...skills].sort(), ['audience', 'bundle', 'community', 'course', 'files-from-folder', 'get-started', 'guide', 'members', 'service', 'setup-offers', 'space-link', 'stats']);
 });
 
+test('frontmatter values parse as plain YAML scalars (else the skill loads with empty metadata)', () => {
+  for (const s of skills) {
+    const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+    const fm = text.match(/^---\n([\s\S]*?)\n---\n/)[1];
+    for (const line of fm.split('\n')) {
+      const value = line.slice(line.indexOf(':') + 1).trim();
+      // A plain scalar may not hold ": " or " #", nor start with an indicator character.
+      assert.ok(!/: | #/.test(value), `${s}: "${line.slice(0, 40)}…" has ": " or " #" in an unquoted value`);
+      assert.ok(!/^[-?:,[\]{}#&*!|>'"%@`]/.test(value), `${s}: value starts with a YAML indicator`);
+    }
+  }
+});
+
 test('frontmatter has only name and description', () => {
   for (const s of skills) {
     const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
