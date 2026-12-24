@@ -1,6 +1,6 @@
 ---
 name: files-from-folder
-description: Builds Stronux offers from a folder or files the person names on their computer, and uploads the videos, PDFs, guide files and images they choose from it. Use only when the person points to a folder or file on their computer for Stronux ("read this folder and tell me how it would look in Stronux", "put this image as the cover"). Claude Code and Claude Desktop only: it reads only the paths the person names and uploads with curl to the addresses the Stronux tools return.
+description: Builds Stronux offers from a folder or files the person names on their computer, and uploads the videos, PDFs, guide files and images they choose from it. Use only when the person points to a folder or file on their computer for Stronux ("read this folder and tell me how it would look in Stronux", "put this image as the cover"). Claude Code and Claude Desktop only. It reads only the paths the person names and uploads with curl to the addresses the Stronux tools return.
 ---
 
 # Files from a folder (Claude only)
