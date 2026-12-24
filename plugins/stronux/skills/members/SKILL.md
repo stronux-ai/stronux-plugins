@@ -1,6 +1,6 @@
 ---
 name: members
-description: Use when the person asks to invite, enroll or give access to people in a community, course or service, with or without an end date ("enroll these 3 people in Portrait", "invita a estas personas a mi comunidad", "dale acceso a ana@example.com por 3 meses", "give Luis access until June 30", "add these members to Photography Basics"), to invite someone to the team as an instructor or admin ("invita a Ana como instructora", "add Luis as an admin", "what can an instructor do"), or to send a reminder to members who need a hand ("send them a nudge", "remind the inactive members", "mándales un recordatorio a los que están inactivos").
+description: Invites people to the person's Stronux communities, courses or services, invites teammates as instructor or admin, and sends a reminder to members who need a hand. Use when they ask to give access, invite someone to the team or remind inactive members in Stronux ("enroll these 3 people in Portrait", "remind the inactive members"). It always shows who gets it first and acts only after the person says yes.
 ---
 
 # Give access to members, invite staff, and send nudges
@@ -9,7 +9,7 @@ This sends real emails and uses plan seats, so it only happens after the person 
 
 **Academy:** call `whoami` first and pass `space_id` in every other tool. With more than one academy ask which one (by name or handle, never the id); the preview, the list and the yes belong to that academy. If a tool answers `space_choice_required`, `space_not_connected` or `space_mismatch`, explain what happened and call `whoami` again. The rules are in `setup-offers` section 1.
 
-`invite_members`, `invite_staff` and `send_nudge` may make the app ask the person to allow them before they run: say it once. That prompt does not replace the yes to the list.
+`invite_members`, `invite_staff` and `send_nudge` may make your AI app ask the person to confirm them before they run: say it once. That confirmation does not replace the yes to the list.
 
 To see who is at risk of leaving (read only), use `list_members_at_risk` as the `stats` skill explains. To send them a reminder, see "Nudges" below.
 

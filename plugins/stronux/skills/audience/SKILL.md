@@ -1,6 +1,6 @@
 ---
 name: audience
-description: Use when the person asks how their email list is doing or wants to email a group of people (everyone who left their email, the waitlist of an offer, the members of a community or the buyers of an offer) ("how is my email list doing", "cómo va mi lista", "how many new leads this week", "email my waitlist", "send an email to the buyers of Portrait", "manda un correo a mi lista").
+description: Shows how the person's Stronux email list is doing and drafts an email to a group of it (everyone who left their email, a waitlist, the members of a community or the buyers of an offer). Use when they ask about their Stronux email list or ask to email one of those groups ("how is my email list doing", "email my waitlist"). It sends only after the person sees the email and how many people it reaches and says yes.
 ---
 
 # Audience: the email list and emails to a group
@@ -15,7 +15,7 @@ These tools need the permission to manage people in the academy (`forbidden` oth
 
 - `get_audience_stats`: how the list is doing this week. Read only.
 - `draft_audience_email`: prepares an email and says how many people it reaches. Sends and saves nothing. Read only.
-- `send_audience_email`: sends it, now or at a set time. It emails real people and cannot be undone, so it needs the person's yes in the chat and Publish on (the app may also ask the person to allow it: say it once).
+- `send_audience_email`: sends it, now or at a set time. It emails real people and cannot be undone, so it needs the person's yes in the chat and Publish on (your AI app may also ask the person to confirm it: say it once).
 
 ## How the list is doing
 
