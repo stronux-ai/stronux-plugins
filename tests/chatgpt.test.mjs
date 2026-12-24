@@ -169,3 +169,9 @@ test('files-from-folder reads the community texts and the questions files (D5, D
   for (const f of ['resumen.md', 'descripcion.md', 'sobre-mi.md', 'preguntas.md', 'preguntas.csv']) assert.ok(text.includes('`' + f + '`'), f);
   for (const m of ['(correcta)', '(correct)', 'Por qué:', 'Why:']) assert.ok(text.includes(m), m);
 });
+
+test('service booking uses weekday 1-7 with 1 = Monday, as set_service_booking says', () => {
+  const text = readFileSync(join(skillsDir, 'service', 'SKILL.md'), 'utf8');
+  assert.match(text, /weekday 1-7, where 1 is Monday/);
+  assert.ok(!/weekday 0-6/.test(text));
+});
