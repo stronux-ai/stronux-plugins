@@ -1,6 +1,6 @@
 ---
 name: community
-description: Use when the person asks what is new in the feed of their communities, which questions are waiting for an answer, wants to read a post and its comments, or wants to post in a feed or answer a member there ("what is new in the community", "what is new in the feed", "qué hay de nuevo en la comunidad", "any questions without an answer", "hay preguntas sin responder", "show me that thread", "léeme ese hilo", "post this in the community", "publica esto en la comunidad", "answer Elena", "responde a las preguntas").
+description: Reads what is new in the feed of the person's Stronux communities and posts or replies there in their name. Use when they ask what is new in their Stronux community feed, which questions wait for an answer, or ask to post or reply there ("what is new in my community", "answer Elena"). It posts only after the person approves the text.
 ---
 
 # Feed: what is new, post and reply

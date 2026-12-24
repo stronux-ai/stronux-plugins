@@ -1,6 +1,6 @@
 ---
 name: bundle
-description: Use when the person asks to group two or more existing communities, services and/or guides into a bundle in Stronux ("make a bundle with these two communities", "arma un bundle con esta comunidad y esta guía", "arma un paquete con la comunidad y el servicio 1 a 1").
+description: Creates or edits a bundle of existing communities, services and guides in Stronux. Use when the person asks for a Stronux bundle ("make a bundle with these two communities", "arma un paquete con la comunidad y el servicio").
 ---
 
 # Bundle

@@ -79,13 +79,13 @@ Use a `<name>` other than `stronux` so it does not clash with the plugin's serve
 
 ## Stronux for ChatGPT
 
-The same plugin for ChatGPT lives next to the Claude one in `plugins/stronux/`, with files ChatGPT reads and Claude ignores:
+The same plugin for ChatGPT shares the skills of the Claude one. Its own files live in `chatgpt/`, outside the Claude plugin folder, so the Claude directory only sees Claude's files:
 
-- `plugin.json` and `mcp.json` at the plugin root: the listing (name, descriptions, default prompts, review test cases) and the connection (OAuth with a client ID metadata document, no secrets).
-- `assets/logo.png`: the logo.
-- `skills/`: the same folder Claude uses, written without naming any client. `skills/files-from-folder` is **Claude only** (it reads local folders and uploads files with `curl`) and is listed in `chatgpt-exclude.txt`, so it is not in the ChatGPT ZIP. In ChatGPT the person uploads files in Stronux.
+- `chatgpt/plugin.json` and `chatgpt/mcp.json`: the listing (name, descriptions, default prompts, review test cases) and the connection (OAuth with a client ID metadata document, no secrets).
+- `chatgpt/assets/logo.png`: the logo.
+- `plugins/stronux/skills/`: the same folder Claude uses, written without naming any client. `skills/files-from-folder` is **Claude only** (it reads local folders and uploads files with `curl`) and is listed in `chatgpt/chatgpt-exclude.txt`, so it is not in the ChatGPT ZIP. In ChatGPT the person uploads files in Stronux.
 
-Claude reads `.claude-plugin/plugin.json` and `.mcp.json`; ChatGPT reads `plugin.json` and `mcp.json`. The names do not clash, and `claude plugin validate --strict` accepts both side by side.
+The build script puts `chatgpt/plugin.json`, `chatgpt/mcp.json`, `chatgpt/assets/` and the shared skills together in the ZIP, with the paths ChatGPT expects (`plugin.json`, `mcp.json`, `assets/`, `skills/`).
 
 ### New in ChatGPT 1.1.0
 
@@ -99,7 +99,7 @@ No dependencies, Node 22 or later:
 node scripts/build-chatgpt-zip.mjs
 ```
 
-This validates the package and writes `dist/stronux-chatgpt.zip` (`dist/` is git-ignored) with only `plugin.json`, `mcp.json`, `assets/` and `skills/` minus `chatgpt-exclude.txt`. It fails if a JSON file does not parse, a limit is exceeded (display name and short description 30 characters, long description 4000, default prompts 3 of 128, exactly 5 positive and 3 negative test cases), a test case names a tool the MCP does not have, a forbidden key appears (`clientSecret`, `test_credentials`, `reviewer_instructions`, non-empty `headers`, `apps`, hooks) or `review.demo_recording_url` is still `TODO`. While the demo recording does not exist, `--allow-draft` builds anyway (CI uses it); never upload that ZIP. The owner uploads the ZIP in OpenAI's **Upload plugin** screen. Each change to the metadata or the skills is a new ZIP with a new `version` in `plugin.json`.
+This validates the package and writes `dist/stronux-chatgpt.zip` (`dist/` is git-ignored) with only `plugin.json`, `mcp.json`, `assets/` (from `chatgpt/`) and `skills/` minus `chatgpt/chatgpt-exclude.txt`. It fails if a JSON file does not parse, a limit is exceeded (display name and short description 30 characters, long description 4000, default prompts 3 of 128, exactly 5 positive and 3 negative test cases), a test case names a tool the MCP does not have, a forbidden key appears (`clientSecret`, `test_credentials`, `reviewer_instructions`, non-empty `headers`, `apps`, hooks) or `review.demo_recording_url` is still `TODO`. While the demo recording does not exist, `--allow-draft` builds anyway (CI uses it); never upload that ZIP. The owner uploads the ZIP in OpenAI's **Upload plugin** screen. Each change to the metadata or the skills is a new ZIP with a new `version` in `chatgpt/plugin.json`.
 
 ## What is inside
 
@@ -107,8 +107,8 @@ This validates the package and writes `dist/stronux-chatgpt.zip` (`dist/` is git
 |---|---|
 | `.claude-plugin/marketplace.json` | The `stronux` marketplace |
 | `plugins/stronux/.mcp.json` | Connection to the Stronux MCP server (Claude) |
-| `plugins/stronux/plugin.json`, `mcp.json`, `assets/` | The ChatGPT listing, connection and logo |
-| `plugins/stronux/chatgpt-exclude.txt` | Skills left out of the ChatGPT ZIP |
+| `chatgpt/plugin.json`, `mcp.json`, `assets/` | The ChatGPT listing, connection and logo |
+| `chatgpt/chatgpt-exclude.txt` | Skills left out of the ChatGPT ZIP |
 | `plugins/stronux/skills/` | `get-started`, `setup-offers`, `course`, `guide`, `service`, `bundle`, `space-link`, `stats`, `members`, `community`, `audience` (shared) and `files-from-folder` (Claude only) |
 | `scripts/build-chatgpt-zip.mjs` | Validates and builds `dist/stronux-chatgpt.zip` |
 | `tests/` | Checks run in CI with `claude plugin validate --strict` |

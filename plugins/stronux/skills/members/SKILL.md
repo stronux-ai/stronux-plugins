@@ -1,6 +1,6 @@
 ---
 name: members
-description: Use when the person asks to invite, enroll or give access to people in a community, course or service, with or without an end date ("enroll these 3 people in Portrait", "invita a estas personas a mi comunidad", "dale acceso a ana@example.com por 3 meses", "give Luis access until June 30", "add these members to Photography Basics"), to invite someone to the team as an instructor or admin ("invita a Ana como instructora", "add Luis as an admin", "what can an instructor do"), or to send a reminder to members who need a hand ("send them a nudge", "remind the inactive members", "mándales un recordatorio a los que están inactivos").
+description: Invites people to the person's Stronux communities, courses or services, invites teammates as instructor or admin, and sends a reminder to members who need a hand. Use when they ask to give access, invite someone to the team or remind inactive members in Stronux ("enroll these 3 people in Portrait", "remind the inactive members"). It always shows who gets it first and acts only after the person says yes.
 ---
 
 # Give access to members, invite staff, and send nudges

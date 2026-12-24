@@ -1,6 +1,6 @@
 ---
 name: stats
-description: Use when the person asks how their academy is doing, who joined, who left, who is inactive, who is at risk or who the top members are ("how is my academy doing this month", "who joined last week", "who left Photography Basics", "who is at risk this week", "who are my top members this week", "cómo va mi academia", "quiénes entraron esta semana", "quiénes se fueron", "quiénes están en riesgo", "quiénes son mis mejores miembros de la semana").
+description: Reports how the person's Stronux academy is doing: who joined, who left, who is inactive or at risk, and the top members. Use when they ask about their Stronux academy's numbers or members ("how is my academy doing this month", "who joined last week"). For the owner only; no payment data and no member emails.
 ---
 
 # Academy stats

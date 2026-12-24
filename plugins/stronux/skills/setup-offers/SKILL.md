@@ -1,6 +1,6 @@
 ---
 name: setup-offers
-description: Use first whenever the person wants to set up, build or review offers in Stronux from an outline, notes or text they share in the chat, or from a folder or files ("turn this outline into a community", "convierte este temario en una comunidad", "set up my academy", "how would this look in Stronux", "read this folder and tell me how it would look in Stronux"). Common rules, plan and final summary for communities, guides, services, bundles and space links.
+description: Plans a set of Stronux offers (communities, guides, services, bundles and space links) from an outline or notes the person shares, with the common rules and the final summary. Use when the person asks to set up or review several offers in Stronux at once ("set up my academy", "how would this look in Stronux").
 ---
 
 # Set up Stronux offers (common rules)

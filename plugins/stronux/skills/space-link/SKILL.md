@@ -1,6 +1,6 @@
 ---
 name: space-link
-description: Use when the person wants a free offer that lives on another website to appear as a card on their Stronux academy page ("add this link to my academy", "agrega este link a mi espacio").
+description: Adds a card to the person's Stronux academy page that links to a free offer on another website. Use when they ask to add an outside link to their Stronux academy ("add this link to my academy").
 ---
 
 # Space link
