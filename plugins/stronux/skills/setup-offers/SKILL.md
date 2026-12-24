@@ -28,18 +28,20 @@ The material can come from the chat or, if you have the `files-from-folder` skil
 | An outline with a community name and parts | A community |
 | Each numbered part or heading | A course of that community, in order |
 | Each item with text under a course | A text lesson (convert to HTML for `body_html`) |
-| A YouTube link for a lesson | A lesson with a video link (YouTube only) |
+| A YouTube, Vimeo or Loom link for a lesson | A lesson with a video link (`video_url`) |
+| A summary, a longer description or a text about who teaches it | The community summary, its public description and "Created by" (`course` skill) |
+| Questions with answers for a course | Questions of that course for its quiz (`course` skill) |
 | A name, a description and a price | Offer texts and price |
 | A downloadable document they describe | A guide (the file itself is uploaded in Stronux) |
 | A session length and kind (1:1 or group) | A service |
-| Two or more existing communities to sell together | A bundle |
+| Two or more existing communities, services or guides to sell together | A bundle |
 | A free offer on another website | A space link; if it has a price, say Stronux has no such offer |
 
 Then call `list_offers` to see what exists. Complete or edit an existing offer; never create a duplicate without asking. For an existing community also call `get_community_structure` and compare.
 
 ## 3. Propose the plan, then ask once
 
-Show a short plan (offer, courses, lessons, price). Ask everything that cannot be deduced in a single round. Create nothing until the person says yes to the plan.
+Show a short plan (offer, courses, lessons, price; for a community also its summary, description, who teaches it and how many questions each course has). Ask everything that cannot be deduced in a single round. Create nothing until the person says yes to the plan.
 
 ## 4. Rules (they repeat what the server enforces)
 
@@ -50,7 +52,7 @@ Show a short plan (offer, courses, lessons, price). Ask everything that cannot b
 - Nothing is bought or paid here. Members buy on the academy's own site; payments are connected in Stronux.
 - You do not generate images, covers, videos or lesson text with AI on your own. Lesson text comes from what the person gave you; if something is missing, ask.
 - When a tool returns an error, tell the person its `message` in plain words. Do not try another way to do the same thing.
-- Videos: YouTube links only. No calendars, no payments: those are connected in Stronux.
+- Lesson video links: YouTube, Vimeo or Loom only (`video_url`). Any other link (Google Drive, Canva, Slides) is uploaded as a file or added in Stronux. No calendars, no payments: those are connected in Stronux.
 
 ## 5. Covers that already exist
 

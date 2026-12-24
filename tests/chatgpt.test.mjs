@@ -127,3 +127,45 @@ test('makeZip writes a readable archive', () => {
 test('.gitignore ignores dist/', () => {
   assert.match(readFileSync(join(root, '.gitignore'), 'utf8'), /^dist\/$/m);
 });
+
+// STR-5.2 (F2): what each request needs, and the skill that has to teach it. Each tool and field must be named in backticks there.
+const REQUESTS = [
+  { prompt: 'Pon este resumen y esta descripción a mi comunidad', skill: 'course', names: ['update_community', 'description', 'long_description'] },
+  { prompt: 'Agrega estas 3 preguntas al curso 1', skill: 'course', names: ['get_community_structure', 'add_questions', 'section_id', 'ready: true', 'invalid_questions', 'questions_partially_saved'] },
+  { prompt: 'Arma un paquete con la comunidad y el servicio 1 a 1', skill: 'bundle', names: ['list_offers', 'create_bundle', 'service_ids', 'not_a_service'] },
+  { prompt: 'Pon este video de Vimeo en la lección 2', skill: 'course', names: ['get_community_structure', 'set_lesson_video_link', 'video_url'] },
+  { prompt: 'Quién enseña la comunidad', skill: 'course', names: ['creator_name', 'creator_title', 'creator_bio'] },
+];
+
+test('each F2 request names its tools and fields in the skill that handles it', () => {
+  for (const r of REQUESTS) {
+    const text = readFileSync(join(skillsDir, r.skill, 'SKILL.md'), 'utf8');
+    for (const n of r.names) assert.ok(text.includes('`' + n + '`'), `${r.prompt}: ${r.skill} does not name ${n}`);
+  }
+  const course = readFileSync(join(skillsDir, 'course', 'SKILL.md'), 'utf8');
+  assert.match(course, /Ask who teaches it/, 'the creator is asked, never assumed (D3)');
+  assert.match(course, /Never invent questions/, 'questions are never invented (D4)');
+  assert.match(course, /creator photo is set in Stronux/, 'what the tools cannot do is said (D7)');
+});
+
+test('lesson videos are YouTube, Vimeo or Loom with video_url; no skill says YouTube only or sends youtube_url (D8)', () => {
+  for (const s of readdirSync(skillsDir)) {
+    const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8');
+    assert.ok(!text.includes('youtube_url'), `${s}: sends youtube_url`);
+    assert.ok(!/YouTube (links? )?only/i.test(text), `${s}: says YouTube only`);
+  }
+  for (const s of ['course', 'files-from-folder', 'setup-offers', 'get-started']) {
+    assert.match(readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8'), /YouTube, Vimeo or Loom/, s);
+  }
+  for (const s of ['course', 'files-from-folder', 'setup-offers']) {
+    assert.ok(readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8').includes('`video_url`'), `${s}: video_url`);
+  }
+  const longDescription = readJson(join(plugin, 'plugin.json')).extensions['com.openai'].interface.longDescription;
+  assert.ok(!/add YouTube links|add a YouTube link/.test(longDescription), 'the ChatGPT listing names the three hosts');
+});
+
+test('files-from-folder reads the community texts and the questions files (D5, D6)', () => {
+  const text = readFileSync(join(skillsDir, 'files-from-folder', 'SKILL.md'), 'utf8');
+  for (const f of ['resumen.md', 'descripcion.md', 'sobre-mi.md', 'preguntas.md', 'preguntas.csv']) assert.ok(text.includes('`' + f + '`'), f);
+  for (const m of ['(correcta)', '(correct)', 'Por qué:', 'Why:']) assert.ok(text.includes(m), m);
+});

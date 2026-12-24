@@ -25,7 +25,11 @@ This skill adds to `setup-offers` and to the skill of each offer (`course`, `gui
 | Numbered subfolder | A course of that community, in number order |
 | Numbered `.md`/`.txt` | A text lesson (convert to HTML for `body_html`) |
 | `.mp4`, `.mov`, `.m4v` | A lesson with an uploaded video |
-| `.url.txt`, or `.md` with only a YouTube link | A lesson with a video link (YouTube only) |
+| `.url.txt`, or `.md` with only a YouTube, Vimeo or Loom link | A lesson with a video link (`video_url`). Other links (Google Drive, Canva, Slides) are not lesson videos: upload the file, or say it goes in Stronux |
+| `resumen.md` / `summary.md` at the community root | The summary under the community name (`description`) |
+| `descripcion.md` / `description.md` at the community root | The description on the public page (`long_description`, the markdown as it is) |
+| `sobre-mi.md` / `about-me.md` / `creador.md` at the community root | "Created by": the text is `creator_bio`; a first line `Name — Title` gives `creator_name` and `creator_title`. Propose it and ask who teaches it before setting it (`course` skill) |
+| `preguntas.md` / `questions.md` / `preguntas.csv` inside a course folder | Questions of that course (`add_questions`, format below) |
 | `.pdf` inside a numbered subfolder | Material of the lesson with the same number, or the previous one; if unclear, ask |
 | `.pdf` at the community root | Community material |
 | Image named `portada`/`cover` | The cover; if there are several, ask which (a cover can also hold more photos, see section 6) |
@@ -37,7 +41,9 @@ This skill adds to `setup-offers` and to the skill of each offer (`course`, `gui
 
 Then call `list_offers` to see what exists. Complete or edit an existing offer; never create a duplicate without asking. For an existing community also call `get_community_structure` and compare.
 
-When you show the plan (`setup-offers`, section 3), include what gets uploaded. Create nothing until the person says yes to the plan.
+**Questions file.** In `preguntas.md` / `questions.md` each question is a block: the question as a `## ` heading, the answers as a `- ` list (2 to 6), the correct one ending with `(correcta)` or `(correct)`, and an optional explanation on one line starting with `Por qué:` or `Why:`. Remove the marker from the answer text. In `preguntas.csv` (the format of the questions import in Stronux: columns `question`, `option_a` to `option_f`, `correct` as a letter, a number or the answer text, optional `explanation`) read each row as one question and send it the same way: there is no import through the tools, only `add_questions`. A block with fewer than 2 answers or not exactly one correct is not sent: tell the person which one. Never add questions that are not in the file.
+
+When you show the plan (`setup-offers`, section 3), include what gets uploaded, which texts were found (summary, description, about the creator) and how many questions each course has, and ask in the same message who teaches it and whether to leave the questions ready for the quiz. Create nothing until the person says yes to the plan.
 
 ## 3. Upload rules
 
@@ -50,7 +56,7 @@ When you show the plan (`setup-offers`, section 3), include what gets uploaded. 
 
 These come after the text lessons exist (after step 3 of the `course` skill):
 
-1. For each video file: `create_lesson_video_upload`, then `curl -X PUT --upload-file "<file>" "<upload_url>"`, then `get_lesson_video_status` until `ready` or `errored`. One at a time. Never replace a video (`lesson_has_video`). `set_lesson_video_link` puts a YouTube link only on a lesson that has no video.
+1. For each video file: `create_lesson_video_upload`, then `curl -X PUT --upload-file "<file>" "<upload_url>"`, then `get_lesson_video_status` until `ready` or `errored`. One at a time. Never replace a video (`lesson_has_video`). `set_lesson_video_link` with `video_url` puts a YouTube, Vimeo or Loom link only on a lesson that has no video.
 2. For each PDF: `prepare_material_upload` (title, filename, content_type, byte_size), `curl -X PUT -H "Content-Type: <content_type>" --upload-file "<file>" "<upload_url>"`, then `attach_material` with the `resource_id` (with `lesson_id` for a lesson, without it for the community; PDF only for lessons).
 3. Cover: `set_community_cover` (see images below). The image of a course, if the person gives one, uses `set_course_image` with the `section_id` from `get_community_structure`. More photos in the community cover: `edit_cover_media`. After each cover, frame it with `set_cover_framing` (target `course` for the community, `section` for a course) as below, and say so in the summary.
 
@@ -74,7 +80,7 @@ If the `upload_id` is unknown or expired (`upload_not_found`), prepare a new upl
 
 ### Cover photos
 
-The cover of a community, guide, service or bundle can hold several photos and a video, shown as a carousel; cards use the first photo. `set_community_cover` and `set_offer_cover` replace only the first photo. To add more photos, replace one, change their order or frame one of them, read the cover with `get_cover` (it returns `items` and `limits`) and call `edit_cover_media` with `op` `add_image`, `replace_image`, `reorder` (every item id, the video too) or `frame`. A video cannot be uploaded from here, only moved. Never use `op` `remove`: taking a photo or the video off a cover is done in Stronux. A course inside a community has a single image (`set_course_image`).
+The cover of a community, guide, service or bundle can hold several photos and a video, shown as a carousel; cards use the first photo. `set_community_cover` and `set_offer_cover` replace only the first photo. To add more photos, replace one, change their order or frame one of them, read the cover with `get_cover` (it returns `items` and `limits`) and call `edit_cover_media` with `op` `add_image`, `replace_image`, `reorder` (every item id, the video too) or `frame`. A video cannot be uploaded from here, only moved; a cover video from a link is added in Stronux for now. The creator photo is also set in Stronux. Never use `op` `remove`: taking a photo or the video off a cover is done in Stronux. A course inside a community has a single image (`set_course_image`).
 
 ### Cover framing
 

@@ -38,7 +38,15 @@ claude mcp add --transport http <name> <url> --scope user
 
 Use a `<name>` other than `stronux` so it does not clash with the plugin's server, then `/mcp` -> Authenticate. If that environment asks for its own OAuth client, add `--client-id <client id the team gives you>`. Claude Code can expand `${VAR:-default}` in the `url` of a `.mcp.json`, but its docs do not list `oauth.clientId`, so the plugin does not use an env override.
 
-## New in 1.7.0
+## New in 1.8.0
+
+- **The whole community from one request.** The `course` skill sets the summary under the name and the description on the public page, and asks who teaches it before setting "Created by" (`update_community`). `files-from-folder` reads `resumen.md`, `descripcion.md` and `sobre-mi.md`.
+- **Quiz questions.** `add_questions` adds the questions of a course to its bank (from `preguntas.md`, `preguntas.csv` or the chat); Claude never invents them and asks once whether to leave them ready for the quiz.
+- **Services in bundles.** The `bundle` skill puts services in a bundle (`service_ids`).
+- **Lesson videos from YouTube, Vimeo or Loom** (`video_url`).
+- The MCP now has 69 tools. ChatGPT package 1.3.0.
+
+## Before, in 1.7.0
 
 - **Give access with an end date.** The `members` skill gives people a community, course or service for free, with no end date, for 1, 3, 6, 12 or 36 months, or until a date. Claude shows who gets what and until when, and waits for your yes.
 - **50 people at a time** (it was 20).
