@@ -24,3 +24,9 @@ export const DEPRECATED_ALIASES = new Set([
 
 // Only the Stronux upload card calls this one; Claude never does.
 export const CARD_ONLY = new Set(['upload_file']);
+
+// Tools that hand out a signed upload URL for a raw PUT. The plugin never uses them: the Claude directory scan refuses a curl
+// upload to a URL the command does not spell out (1.6.0-1.7.0 were refused for it). Files go up with the card (open_file_uploader).
+export const SIGNED_URL_UPLOADS = new Set([
+  'create_lesson_video_upload', 'get_lesson_video_status', 'prepare_material_upload', 'attach_material', 'prepare_image_upload', 'prepare_guide_upload',
+]);

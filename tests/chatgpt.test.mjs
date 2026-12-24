@@ -102,16 +102,17 @@ test('shared skills name no client and no curl; files-from-folder is the only Cl
   for (const s of readdirSync(skillsDir)) {
     const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8');
     if (s === 'files-from-folder') {
-      assert.ok(/curl -X PUT/.test(text) && /\/mcp/.test(text), 'keeps the curl uploads and the Claude connection notes');
+      assert.ok(/\/mcp/.test(text), 'keeps the Claude connection notes');
     } else {
       assert.ok(!/chatgpt|claude|\/mcp|curl/i.test(text), `${s}: shared skill names a client or curl`);
     }
   }
 });
 
-test('Claude keeps its upload steps: files-from-folder carries every upload tool and the others point to it', () => {
+test('files-from-folder sends every upload to the card and the others point to it', () => {
   const text = readFileSync(join(skillsDir, 'files-from-folder', 'SKILL.md'), 'utf8');
-  for (const t of ['create_lesson_video_upload', 'get_lesson_video_status', 'prepare_material_upload', 'attach_material', 'prepare_guide_upload', 'prepare_image_upload', 'set_community_cover', 'set_course_image', 'set_offer_cover', 'edit_cover_media', 'create_space_link', 'set_cover_framing', 'get_cover', 'open_file_uploader']) {
+  for (const k of ['covers', 'materials', 'post_images', 'guide_file']) assert.ok(text.includes('`' + k + '`'), k);
+  for (const t of ['set_lesson_video_link', 'set_community_cover', 'set_course_image', 'set_offer_cover', 'edit_cover_media', 'create_space_link', 'set_cover_framing', 'get_cover', 'open_file_uploader']) {
     assert.ok(text.includes('`' + t + '`'), t);
   }
   for (const s of ['course', 'guide', 'service', 'bundle', 'space-link', 'setup-offers']) {
