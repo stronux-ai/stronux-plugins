@@ -16,15 +16,14 @@ Everything below happens only when you ask for it.
 **What it reads**
 
 - Your academy in Stronux, through the connection above: your offers, the structure of your communities, the feed, your members and your stats.
-- Files on your computer, only the folder or files you point Claude to, and only in Claude Code or Claude Desktop where Claude can read files (`files-from-folder` skill). In claude.ai and the mobile app it does not read files: you pick them in the Stronux upload card instead.
+- Files on your computer, only the folder or files you point Claude to, and only in Claude Code or Claude Desktop where Claude can read files (`files-from-folder` skill). Claude reads them to plan your offers and to take their texts (lessons, descriptions, quiz questions). In claude.ai and the mobile app it does not read files.
 - It does not read your chat history, Claude's memory or files you attached to other chats, and it keeps nothing about you outside Stronux.
 
 **What it sends, and where**
 
 - **To Stronux (`https://stronux.com`)**: what you ask Claude to create or change (names, texts, prices, booking hours, posts and replies), and the email addresses of people you ask Claude to invite.
-- **Files you ask Claude to upload** (covers, photos, PDFs and guide files): Claude Code uploads each file with `curl -X PUT` to a short-lived signed address that the Stronux connection returns, on `https://stronux.com/claude-uploads/`. In claude.ai and the mobile app, the Stronux upload card sends the file you pick to that same address.
-- **Lesson videos you ask Claude to upload**: Stronux hosts lesson videos with Mux, its video provider. Claude Code uploads the video file with `curl -X PUT` straight to the one-time Mux upload address that the Stronux connection returns. Nothing else goes to Mux.
-- It sends nothing to any other address, and it never pastes your files or upload addresses in the chat.
+- **Files (covers, photos, PDFs and guide files)**: Claude never uploads files itself and runs no upload commands. You pick each file in the Stronux upload card (or on its Stronux page), and the card sends it to Stronux. Lesson videos you upload in Stronux.
+- It sends nothing to any other address, and it never pastes your files in the chat.
 
 **What it sends to people, always after your yes**
 

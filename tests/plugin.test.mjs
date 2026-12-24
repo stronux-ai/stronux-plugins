@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOOLS, DEPRECATED_ALIASES, CARD_ONLY } from '../scripts/mcp-tools.mjs';
+import { TOOLS, DEPRECATED_ALIASES, CARD_ONLY, SIGNED_URL_UPLOADS } from '../scripts/mcp-tools.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const plugin = join(root, 'plugins', 'stronux');
@@ -30,6 +30,14 @@ test('frontmatter values parse as plain YAML scalars (else the skill loads with 
       assert.ok(!/: | #/.test(value), `${s}: "${line.slice(0, 40)}…" has ": " or " #" in an unquoted value`);
       assert.ok(!/^[-?:,[\]{}#&*!|>'"%@`]/.test(value), `${s}: value starts with a YAML indicator`);
     }
+  }
+});
+
+test('directory scan: no skill uploads with curl or a PUT to a returned URL, and none names a signed-URL upload tool', () => {
+  for (const s of skills) {
+    const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8');
+    assert.ok(!/curl|--upload-file|upload_url|HTTP PUT/i.test(text), `${s}: upload command or upload_url`);
+    for (const t of SIGNED_URL_UPLOADS) assert.ok(!text.includes('`' + t + '`'), `${s}: names ${t}`);
   }
 });
 
@@ -66,10 +74,10 @@ test('tool names in backticks exist and none is a deprecated alias or card-only'
   }
 });
 
-test('every current tool except whoami-only and card-only ones is covered by some skill', () => {
+test('every current tool except aliases, card-only and signed-URL upload ones is covered by some skill', () => {
   const all = skills.map((s) => readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8')).join('\n');
   for (const t of TOOLS) {
-    if (DEPRECATED_ALIASES.has(t) || CARD_ONLY.has(t)) continue;
+    if (DEPRECATED_ALIASES.has(t) || CARD_ONLY.has(t) || SIGNED_URL_UPLOADS.has(t)) continue;
     assert.ok(all.includes('`' + t + '`'), `no skill names ${t}`);
   }
 });
@@ -144,7 +152,7 @@ test('nothing from a test environment ships in the repo', () => {
 });
 
 test('the plugin folder holds only the Claude files and the skills; the ChatGPT files live in chatgpt/', () => {
-  assert.deepEqual(readdirSync(plugin).sort(), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'icon.png', 'skills']);
+  assert.deepEqual(readdirSync(plugin).sort(), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'skills']);
   assert.deepEqual(readdirSync(join(root, 'chatgpt')).sort(), ['assets', 'chatgpt-exclude.txt', 'mcp.json', 'plugin.json']);
   for (const d of ['commands', 'agents', 'hooks', 'bin']) assert.ok(!existsSync(join(plugin, d)), d);
 });

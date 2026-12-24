@@ -1,6 +1,6 @@
 ---
 name: files-from-folder
-description: Builds Stronux offers from a folder or files the person names on their computer, and uploads the videos, PDFs, guide files and images they choose from it. Use only when the person points to a folder or file on their computer for Stronux ("read this folder and tell me how it would look in Stronux", "put this image as the cover"). Claude Code and Claude Desktop only. It reads only the paths the person names and uploads with curl to the addresses the Stronux tools return.
+description: Builds Stronux offers from a folder or files the person names on their computer, and tells them which of those files to upload with the Stronux upload card. Use only when the person points to a folder or file on their computer for Stronux ("read this folder and tell me how it would look in Stronux", "set up my course from this folder"). Claude Code and Claude Desktop only. It reads only the paths the person names; the person uploads the files with the Stronux upload card.
 ---
 
 # Files from a folder (Claude only)
@@ -47,46 +47,41 @@ When you show the plan (`setup-offers`, section 3), include what gets uploaded, 
 
 ## 3. Upload rules
 
-- Upload files with `curl -X PUT` to the `upload_url` the tool returns, one at a time. Never paste file bytes or signed URLs in the chat.
-- Put a video only in lessons that have none; add a guide file only to a guide that has none. If the tool says it already has one, tell the person it is changed in Stronux.
-- Report progress ("uploading 3 videos, 1 ready"). At the end summarise what is in Stronux (offer, courses, lessons, files, price, draft state) and what could not be done and why.
-- **Where you cannot run `curl`** (claude.ai, Cowork, the phone), do not try it and do not read folders: open the Stronux card with `open_file_uploader` (`kind` `covers` or `materials` with the community's `course_id`, `covers` with the `offer_id` of a guide, service or bundle, or `post_images` with the community's `course_id` for the photos of a feed post, or `guide_file` with the `offer_id` of a guide that has no file, up to 50 MB: the card uploads it straight to Stronux and a guide that already has a file opens it blocked). The person picks the files there; the card only uploads and reports what it uploaded, it never publishes. Give the person the `upload_page_url` in one line in case the card does not show; when it is null, send them to that offer in Stronux. After the card reports cover uploads, frame each one (section 6); after it reports post photos, show the draft and wait for the yes as the `community` skill says.
+- **Claude never uploads files itself.** It reads the folder to build the plan and the texts, and the person uploads the files with the Stronux upload card: `open_file_uploader`. In apps that show cards the card opens in the chat; elsewhere (Claude Code in a terminal) give the person its `upload_page_url` in one line, and when it is null send them to that offer in Stronux.
+- Open the card with the `kind` that fits: `covers` with the community's `course_id` (the community cover and the images of its courses) or with the `offer_id` of a guide, service or bundle; `materials` with the community's `course_id` (PDFs of the community and its lessons, up to 4 MB each); `post_images` with the community's `course_id` (up to 4 photos of a feed post); `guide_file` with the `offer_id` of a guide that has no file (up to 50 MB). Tell the person which files from their folder to pick there, by name.
+- The card only uploads and reports what it uploaded; it never publishes. A guide that already has a file opens it blocked: tell the person it is changed in Stronux.
+- **Lesson videos** are uploaded by the person in Stronux, in each lesson: list the video files and the lesson each one goes to. A lesson video from YouTube, Vimeo or Loom goes with `set_lesson_video_link` and `video_url`, only on a lesson that has no video.
+- Never paste file bytes, file contents of images or PDFs, or upload addresses in the chat.
+- At the end summarise what is in Stronux (offer, courses, lessons, files, price, draft state), what the person still uploads (videos, files for the card) and what could not be done and why.
 
 ## 4. Community files
 
 These come after the text lessons exist (after step 3 of the `course` skill):
 
-1. For each video file: `create_lesson_video_upload`, then `curl -X PUT --upload-file "<file>" "<upload_url>"`, then `get_lesson_video_status` until `ready` or `errored`. One at a time. Never replace a video (`lesson_has_video`). `set_lesson_video_link` with `video_url` puts a YouTube, Vimeo or Loom link only on a lesson that has no video.
-2. For each PDF: `prepare_material_upload` (title, filename, content_type, byte_size), `curl -X PUT -H "Content-Type: <content_type>" --upload-file "<file>" "<upload_url>"`, then `attach_material` with the `resource_id` (with `lesson_id` for a lesson, without it for the community; PDF only for lessons).
-3. Cover: `set_community_cover` (see images below). The image of a course, if the person gives one, uses `set_course_image` with the `section_id` from `get_community_structure`. More photos in the community cover: `edit_cover_media`. After each cover, frame it with `set_cover_framing` (target `course` for the community, `section` for a course) as below, and say so in the summary.
+1. **Videos:** tell the person which video file goes to which lesson; they upload them in Stronux. Links go with `set_lesson_video_link`.
+2. **PDFs:** open the card with `kind` `materials` and the community's `course_id`, and say which PDF goes to which lesson.
+3. **Covers:** open the card with `kind` `covers` and the community's `course_id` for the community cover and the images of its courses. After the card reports them, frame each one (section 6) and say so in the summary.
 
 ## 5. Guide file and covers of other offers
 
-- **Guide file:** `prepare_guide_upload` with filename, content_type (for example `application/pdf`) and byte_size (up to 50 MB), then `curl -X PUT -H "Content-Type: <content_type>" --upload-file "<file>" "<upload_url>"`. A guide that already has a file answers `guide_has_file`: never replace it, tell the person it is changed in Stronux. If the upload fails, do not retry: the guide already counts as having a file; tell the person to upload it from Stronux.
-- **Guide cover** with `set_offer_cover` (see images below). A guide cover is not cropped until it is framed, so frame it with `set_cover_framing` (target offer) only when the image is a photo or a design with text, not the cover page of the guide file; say so in the summary.
-- **Service and bundle covers** with `set_offer_cover` (see images below), then frame it with `set_cover_framing` (target offer) and say so in the summary.
-- **Space link image** (optional): a card has a title, an https URL and an optional image. Show title, URL and image and ask for the yes first, then call `create_space_link` with `person_confirmed: true` and the image `upload_id` (see images below).
-- **Photos of a feed post:** up to 4, each with `prepare_image_upload` and `curl` as below; pass the `upload_id`s in order as `image_upload_ids` to `create_feed_post`, after the yes the `community` skill asks for.
+- **Guide file:** open the card with `kind` `guide_file` and the guide's `offer_id`. A guide that already has a file is never replaced: it is changed in Stronux.
+- **Guide, service and bundle covers:** open the card with `kind` `covers` and the `offer_id`. Then frame it with `set_cover_framing` (target offer); for a guide, only when the image is a photo or a design with text, not the cover page of the guide file. Say so in the summary.
+- **Space link:** show title and https URL and ask for the yes first, then call `create_space_link` with `person_confirmed: true`. Its image is added in Stronux.
+- **Photos of a feed post:** open the card with `kind` `post_images` and the community's `course_id`; pass the `upload_id`s it reports, in order, as `image_upload_ids` to `create_feed_post`, after the yes the `community` skill asks for.
 
 ## 6. Images
 
-Every image (covers, link cards, photos of a post) goes by signed URL, never as text inside a tool argument:
-
-1. `prepare_image_upload` with `content_type` (image/jpeg, image/png or image/webp), `byte_size` (up to 1.5 MB; resize first if larger) and, when the image is for a community or one of its courses, that community's `course_id`. It returns `upload_id`, `upload_url` (valid 15 minutes) and `content_type`.
-2. `curl -X PUT -H "Content-Type: <content_type>" --upload-file "<file>" "<upload_url>"`. One image at a time.
-3. Call the tool that sets the image with the `upload_id`: `set_community_cover`, `set_course_image`, `set_offer_cover`, `edit_cover_media`, `create_space_link` or `create_feed_post`.
-
-If the `upload_id` is unknown or expired (`upload_not_found`), prepare a new upload. If the person has no image you may make a simple one with code (for example a PNG with the title); never generate images with AI.
+If the person has no image you may make a simple one with code in their folder (for example a PNG with the title, see the safe zone below) and then ask them to pick it in the card; never generate images with AI.
 
 ### Cover photos
 
-The cover of a community, guide, service or bundle can hold several photos and a video, shown as a carousel; cards use the first photo. `set_community_cover` and `set_offer_cover` replace only the first photo. To add more photos, replace one, change their order or frame one of them, read the cover with `get_cover` (it returns `items` and `limits`) and call `edit_cover_media` with `op` `add_image`, `replace_image`, `reorder` (every item id, the video too) or `frame`. A video cannot be uploaded from here, only moved; a cover video from a link is added in Stronux for now. The creator photo is also set in Stronux. Never use `op` `remove`: taking a photo or the video off a cover is done in Stronux. A course inside a community has a single image (`set_course_image`).
+The cover of a community, guide, service or bundle can hold several photos and a video, shown as a carousel; cards use the first photo. `set_community_cover` and `set_offer_cover` replace only the first photo. To change their order or frame one of them, read the cover with `get_cover` (it returns `items` and `limits`) and call `edit_cover_media` with `op` `reorder` (every item id, the video too) or `frame`. More photos are added with the card or in Stronux. A video cannot be uploaded from here, only moved; a cover video from a link is added in Stronux for now. The creator photo is also set in Stronux. Never use `op` `remove`: taking a photo or the video off a cover is done in Stronux. A course inside a community has a single image (`set_course_image`).
 
 ### Cover framing
 
 A cover is cropped differently on each screen, so after every `set_community_cover`, `set_course_image` or `set_offer_cover` you set its focal point:
 
-1. Look at the image file you uploaded from the person's folder. Never download an image: if you did not upload it yourself, leave the focal point at the centre (50,50) unless the person tells you where the important part is.
+1. Look at the image file in the person's folder that they picked in the card. Never download an image: if it is not in their folder, leave the focal point at the centre (50,50) unless the person tells you where the important part is.
 2. Pick the focal point yourself, on the important part: the centre of the text, or of the subject (a face, the main object). The two numbers go from 0 to 100; 0,0 is the top-left corner and 50,50 the centre. Do not ask first.
 3. Call `set_cover_framing` with `target`, the ids that go with it, `focal_x` and `focal_y`. The `target` values kept their old names: `course` is the cover of a **community** (with its `course_id`), `section` is the image of a **course** inside it (with `course_id` and `section_id`), and `offer` is a guide, service or bundle (never a community). If it answers `cover_not_found`, the cover has no image yet: upload it first.
 4. In the final summary say what you chose and how to change it: "I framed the cover at X/Y; you can move it with Frame cover in Stronux."
