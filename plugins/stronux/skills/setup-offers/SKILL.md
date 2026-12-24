@@ -28,29 +28,31 @@ The material can come from the chat or, if you have the `files-from-folder` skil
 | An outline with a community name and parts | A community |
 | Each numbered part or heading | A course of that community, in order |
 | Each item with text under a course | A text lesson (convert to HTML for `body_html`) |
-| A YouTube link for a lesson | A lesson with a video link (YouTube only) |
+| A YouTube, Vimeo or Loom link for a lesson | A lesson with a video link (`video_url`) |
+| A summary, a longer description or a text about who teaches it | The community summary, its public description and "Created by" (`course` skill) |
+| Questions with answers for a course | Questions of that course for its quiz (`course` skill) |
 | A name, a description and a price | Offer texts and price |
-| A downloadable document they describe | A guide (the file itself is uploaded in Stronux) |
+| A downloadable document they describe | A guide (its file goes up from the Stronux card, see `guide`) |
 | A session length and kind (1:1 or group) | A service |
-| Two or more existing communities to sell together | A bundle |
+| Two or more existing communities, services or guides to sell together | A bundle |
 | A free offer on another website | A space link; if it has a price, say Stronux has no such offer |
 
 Then call `list_offers` to see what exists. Complete or edit an existing offer; never create a duplicate without asking. For an existing community also call `get_community_structure` and compare.
 
 ## 3. Propose the plan, then ask once
 
-Show a short plan (offer, courses, lessons, price). Ask everything that cannot be deduced in a single round. Create nothing until the person says yes to the plan.
+Show a short plan (offer, courses, lessons, price; for a community also its summary, description, who teaches it and how many questions each course has). Ask everything that cannot be deduced in a single round. Create nothing until the person says yes to the plan.
 
 ## 4. Rules (they repeat what the server enforces)
 
 - Never delete, hide, take offline or remove anything. If asked, say Stronux does not let the AI assistant delete and the person can do it in Stronux. Do not look for a workaround.
 - Everything is created as a draft. Publish only after the person says yes **in this conversation** to that offer by name, and only if `publish_enabled` is true for that academy; send `person_confirmed: true` only then. Changing the price of a published offer counts as publishing. If Publish is off, say it is turned on in Settings > AI assistants or the offer is published from Stronux.
-- Files (lesson videos, PDFs, guide files, covers and other images): To upload files from a folder on the computer, follow `files-from-folder` if you have it; otherwise the person uploads them in Stronux. Without that skill, do not call the upload tools; say which files are missing and where they go in Stronux. Never paste file bytes or signed URLs in the chat.
+- Files (lesson videos, PDFs, guide files, covers and other images): To upload files from a folder on the computer, follow `files-from-folder` if you have it; otherwise the person uploads them in Stronux. Without that skill, do not call the upload tools; the one exception is the Stronux card (`open_file_uploader`): for the file of a guide use `kind` `guide_file` with the guide's `offer_id` (see `guide`). For any other file, say which ones are missing and where they go in Stronux. Never paste file bytes or signed URLs in the chat.
 - Never accept a paid plan limit or overage, never show the price of a Stronux plan and never send the person to a billing or checkout page. Explain the error in plain words: the plan is changed in Stronux.
 - Nothing is bought or paid here. Members buy on the academy's own site; payments are connected in Stronux.
 - You do not generate images, covers, videos or lesson text with AI on your own. Lesson text comes from what the person gave you; if something is missing, ask.
 - When a tool returns an error, tell the person its `message` in plain words. Do not try another way to do the same thing.
-- Videos: YouTube links only. No calendars, no payments: those are connected in Stronux.
+- Lesson video links: YouTube, Vimeo or Loom only (`video_url`). Any other link (Google Drive, Canva, Slides) is uploaded as a file or added in Stronux. No calendars, no payments: those are connected in Stronux.
 
 ## 5. Covers that already exist
 

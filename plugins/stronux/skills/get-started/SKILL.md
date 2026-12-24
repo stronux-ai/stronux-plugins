@@ -11,7 +11,7 @@ Answer in the language the person writes in.
 2. If `spaces` is empty, say Stronux is connected but no academy was chosen: the person connects Stronux again and ticks the academy on the Stronux screen. Stop.
 3. Say which academies are connected, by `name` (never show an id), and for each one whether Publish is on or off.
 4. Say in two or three lines what you can do here:
-   - Set up and edit communities (with their courses and lessons), guides, services and bundles as drafts: names, descriptions, courses, text lessons, YouTube links and prices.
+   - Set up and edit communities (with their courses and lessons), guides, services and bundles as drafts: names, summaries and descriptions, who teaches it, courses, text lessons, YouTube, Vimeo or Loom video links, quiz questions and prices.
    - Show the offers and the structure of any community.
    - Say how the academy is doing: new, active and inactive members, progress in each community, who joined each day, the top members and who needs a hand. No payment data and no member emails.
    - Read what is new in the feed of each community, and post or reply in the owner's name.
@@ -21,5 +21,5 @@ Answer in the language the person writes in.
    - Nothing is ever deleted and nobody is removed.
    - Publishing, posting in the feed, sending invitations, reminders and emails happen only after the person says yes to that exact action, and only if Publish is on in Settings > AI assistants in Stronux.
    - Your AI app may ask the person to confirm each change before it runs.
-   - Videos, PDFs and images are uploaded in Stronux (or from a folder if `files-from-folder` is available); a lesson video can also be a YouTube link.
+   - Videos, PDFs and images are uploaded in Stronux (or from a folder if `files-from-folder` is available); a lesson video can also be a YouTube, Vimeo or Loom link.
 6. Offer three ways to start: "What offers do I have?", "How is my academy doing this month?" or "Turn this outline into a draft community".

@@ -10,8 +10,8 @@ const plugin = join(root, 'plugins', 'stronux');
 const skillsDir = join(plugin, 'skills');
 const skills = readdirSync(skillsDir);
 
-test('68 known tools, 14 of them deprecated aliases', () => {
-  assert.equal(TOOLS.size, 68);
+test('69 known tools, 14 of them deprecated aliases', () => {
+  assert.equal(TOOLS.size, 69);
   assert.equal(DEPRECATED_ALIASES.size, 14);
   for (const a of DEPRECATED_ALIASES) assert.ok(TOOLS.has(a), a);
 });
@@ -35,7 +35,7 @@ test('frontmatter has only name and description', () => {
 const NOT_TOOLS = new Set([
   'publish_enabled', // whoami field
   'set_password', // email_sent value
-  'invite_failed', 'mark_failed', 'publish_disabled', // error codes
+  'invite_failed', 'mark_failed', 'publish_disabled', 'publish_needs_content', // error codes
   'mark_token', 'mark_token_other_academy', 'mark_token_too_old', // the token of list_feed_activity and its errors
   'add_image', // an op of edit_cover_media
 ]);
