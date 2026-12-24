@@ -1,6 +1,6 @@
 ---
 name: get-started
-description: Use right after Stronux is connected, or when the person asks what Stronux can do here or which academy is connected ("what can you do with Stronux", "which academy are you connected to", "qué puedes hacer con Stronux").
+description: Explains what the Stronux connection can do and which academy is connected. Use right after Stronux is connected, or when the person asks what Stronux can do here ("what can you do with Stronux", "which academy is connected").
 ---
 
 # Get started with Stronux

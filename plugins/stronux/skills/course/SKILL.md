@@ -1,6 +1,6 @@
 ---
 name: course
-description: Use when the person asks to set up, build or edit a community, with its courses and lessons, in Stronux from an outline, text, a folder or files ("turn this outline into a community", "arma una comunidad con este temario", "set up a community with this folder", "add a course to my community", "add a lesson", "rename that course", "put this YouTube video in lesson 2", "put this Vimeo video in lesson 3", "add these questions to course 1", "set the description of my community").
+description: Creates or edits a Stronux community with its courses and lessons (texts, video links, quiz questions, descriptions and order). Use when the person asks to build or change a community, course or lesson in Stronux ("turn this outline into a community", "add a lesson to course 2").
 ---
 
 # Community, its courses and lessons

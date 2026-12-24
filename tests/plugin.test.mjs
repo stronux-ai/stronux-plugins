@@ -130,8 +130,9 @@ test('nothing from a test environment ships in the repo', () => {
   }
 });
 
-test('plugin contains only the Claude files, the ChatGPT files and skills (D1)', () => {
-  assert.deepEqual(readdirSync(plugin).sort(), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'assets', 'chatgpt-exclude.txt', 'icon.png', 'mcp.json', 'plugin.json', 'skills']);
+test('the plugin folder holds only the Claude files and the skills; the ChatGPT files live in chatgpt/', () => {
+  assert.deepEqual(readdirSync(plugin).sort(), ['.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'icon.png', 'skills']);
+  assert.deepEqual(readdirSync(join(root, 'chatgpt')).sort(), ['assets', 'chatgpt-exclude.txt', 'mcp.json', 'plugin.json']);
   for (const d of ['commands', 'agents', 'hooks', 'bin']) assert.ok(!existsSync(join(plugin, d)), d);
 });
 

@@ -1,6 +1,6 @@
 ---
 name: service
-description: Use when the person asks to set up a service in Stronux, such as 1:1 mentoring, consulting or a group service ("set up a mentoring service", "arma el servicio de mentoría", "crea una sesión 1 a 1").
+description: Creates or edits a service in Stronux, such as 1:1 mentoring, consulting or a group service, with its price and booking hours. Use when the person asks to set up a service in Stronux ("set up a mentoring service", "crea una sesión 1 a 1").
 ---
 
 # Service

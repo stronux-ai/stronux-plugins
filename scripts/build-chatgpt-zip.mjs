@@ -10,6 +10,10 @@ import { TOOLS, DEPRECATED_ALIASES, CARD_ONLY } from './mcp-tools.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const pluginDir = join(root, 'plugins', 'stronux');
+// The ChatGPT listing, connection, logo and exclude list live in chatgpt/, outside the Claude plugin folder, so the
+// Claude directory only sees Claude's files. The skills are shared: they come from the Claude plugin folder.
+export const chatgptDir = join(root, 'chatgpt');
+export const skillsDir = join(pluginDir, 'skills');
 
 const FORBIDDEN_KEYS = ['clientSecret', 'test_credentials', 'reviewer_instructions'];
 
@@ -22,14 +26,14 @@ function walkKeys(obj, fn, path = '') {
   }
 }
 
-export function excludedSkills(dir = pluginDir) {
+export function excludedSkills(dir = chatgptDir) {
   const f = join(dir, 'chatgpt-exclude.txt');
   if (!existsSync(f)) return [];
   return readFileSync(f, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 }
 
 // Returns the list of problems (empty when the package is valid).
-export function validate(dir = pluginDir, { allowDraft = false } = {}) {
+export function validate(dir = chatgptDir, { allowDraft = false, skills = skillsDir } = {}) {
   const errors = [];
   const err = (m) => errors.push(m);
   let plugin, mcp;
@@ -90,7 +94,7 @@ export function validate(dir = pluginDir, { allowDraft = false } = {}) {
     const rel = oa.onboardingSkill.replace(/^\.\//, '');
     const skill = rel.split('/')[1];
     if (excludedSkills(dir).includes(skill)) err('onboardingSkill is excluded from the ZIP');
-    if (!existsSync(join(dir, rel))) err(`onboardingSkill not found: ${rel}`);
+    if (!rel.startsWith('skills/') || !existsSync(join(skills, rel.slice('skills/'.length)))) err(`onboardingSkill not found: ${rel}`);
   }
 
   const servers = Object.entries(mcp.mcpServers || {});
@@ -107,11 +111,10 @@ export function validate(dir = pluginDir, { allowDraft = false } = {}) {
     }
   }
 
-  const skillsDir = join(dir, 'skills');
   const excluded = excludedSkills(dir);
-  for (const x of excluded) if (!existsSync(join(skillsDir, x))) err(`chatgpt-exclude.txt names a missing skill: ${x}`);
-  for (const s of readdirSync(skillsDir).filter((d) => !excluded.includes(d))) {
-    const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+  for (const x of excluded) if (!existsSync(join(skills, x))) err(`chatgpt-exclude.txt names a missing skill: ${x}`);
+  for (const s of readdirSync(skills).filter((d) => !excluded.includes(d))) {
+    const text = readFileSync(join(skills, s, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
     const m = text.match(/^---\n([\s\S]*?)\n---\n/);
     if (!m) { err(`${s}: no frontmatter`); continue; }
     if (!new RegExp(`^name: ${s}$`, 'm').test(m[1]) || !/^description: \S/m.test(m[1])) err(`${s}: frontmatter needs name (= folder) and description`);
@@ -120,18 +123,25 @@ export function validate(dir = pluginDir, { allowDraft = false } = {}) {
   return errors;
 }
 
-// Files that go in the ZIP, as posix paths relative to the plugin folder.
-export function zipFileList(dir = pluginDir) {
+// Files that go in the ZIP, as posix paths inside the ZIP: plugin.json, mcp.json and assets/ from the ChatGPT folder,
+// skills/ from the shared skills folder.
+export function zipFileList(dir = chatgptDir, skills = skillsDir) {
+  return zipEntries(dir, skills).map((e) => e.name);
+}
+
+// The same list with the file each entry is read from.
+export function zipEntries(dir = chatgptDir, skills = skillsDir) {
   const excluded = excludedSkills(dir);
-  const out = ['plugin.json', 'mcp.json'];
-  const walk = (d) => {
+  const out = [{ name: 'plugin.json', path: join(dir, 'plugin.json') }, { name: 'mcp.json', path: join(dir, 'mcp.json') }];
+  const walk = (d, base, prefix) => {
     for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const p = join(d, e.name);
-      if (e.isDirectory()) walk(p); else out.push(relative(dir, p).split(sep).join('/'));
+      if (e.isDirectory()) walk(p, base, prefix);
+      else out.push({ name: prefix + relative(base, p).split(sep).join('/'), path: p });
     }
   };
-  walk(join(dir, 'assets'));
-  for (const s of readdirSync(join(dir, 'skills')).sort()) if (!excluded.includes(s)) walk(join(dir, 'skills', s));
+  walk(join(dir, 'assets'), join(dir, 'assets'), 'assets/');
+  for (const s of readdirSync(skills).sort()) if (!excluded.includes(s)) walk(join(skills, s), skills, 'skills/');
   return out;
 }
 
@@ -171,11 +181,12 @@ export function makeZip(entries) {
   return Buffer.concat([...locals, cd, end]);
 }
 
-export function build({ dir = pluginDir, out = join(root, 'dist', 'stronux-chatgpt.zip'), allowDraft = false } = {}) {
-  const errors = validate(dir, { allowDraft });
+export function build({ dir = chatgptDir, skills = skillsDir, out = join(root, 'dist', 'stronux-chatgpt.zip'), allowDraft = false } = {}) {
+  const errors = validate(dir, { allowDraft, skills });
   if (errors.length) return { errors };
-  const files = zipFileList(dir);
-  const zip = makeZip(files.map((name) => ({ name, data: readFileSync(join(dir, name)) })));
+  const entries = zipEntries(dir, skills);
+  const files = entries.map((e) => e.name);
+  const zip = makeZip(entries.map(({ name, path }) => ({ name, data: readFileSync(path) })));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, zip);
   return { errors: [], files, out, size: statSync(out).size };

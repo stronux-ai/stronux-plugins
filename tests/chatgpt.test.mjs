@@ -9,15 +9,16 @@ import { validate, zipFileList, excludedSkills, makeZip } from '../scripts/build
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const plugin = join(root, 'plugins', 'stronux');
+const chatgpt = join(root, 'chatgpt');
 const skillsDir = join(plugin, 'skills');
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
 test('the ChatGPT package validates (draft mode allows demo_recording_url TODO)', () => {
-  assert.deepEqual(validate(plugin, { allowDraft: true }), []);
+  assert.deepEqual(validate(chatgpt, { allowDraft: true }), []);
 });
 
 test('mcp.json for ChatGPT points to production with one server and CIMD', () => {
-  const mcp = readJson(join(plugin, 'mcp.json'));
+  const mcp = readJson(join(chatgpt, 'mcp.json'));
   assert.deepEqual(Object.keys(mcp.mcpServers), ['stronux']);
   const s = mcp.mcpServers.stronux;
   assert.equal(s.type, 'streamable-http');
@@ -29,7 +30,7 @@ test('mcp.json for ChatGPT points to production with one server and CIMD', () =>
 });
 
 test('plugin.json for ChatGPT keeps the field limits and the 5 + 3 test cases', () => {
-  const oa = readJson(join(plugin, 'plugin.json')).extensions['com.openai'];
+  const oa = readJson(join(chatgpt, 'plugin.json')).extensions['com.openai'];
   const ui = oa.interface;
   assert.ok(ui.displayName.length <= 30 && ui.shortDescription.length <= 30 && ui.longDescription.length <= 4000);
   assert.ok(ui.defaultPrompt.length <= 3 && ui.defaultPrompt.every((p) => p.length <= 128));
@@ -41,9 +42,9 @@ test('plugin.json for ChatGPT keeps the field limits and the 5 + 3 test cases', 
 test('validate rejects forbidden keys, bad limits, wrong case counts and unknown tools', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'stronux-plugin-'));
   try {
-    cpSync(plugin, tmp, { recursive: true });
+    cpSync(chatgpt, tmp, { recursive: true });
     const mutate = (fn) => {
-      const p = readJson(join(plugin, 'plugin.json'));
+      const p = readJson(join(chatgpt, 'plugin.json'));
       fn(p.extensions['com.openai'], p);
       writeFileSync(join(tmp, 'plugin.json'), JSON.stringify(p));
       return validate(tmp, { allowDraft: true }).join(' | ');
@@ -51,7 +52,7 @@ test('validate rejects forbidden keys, bad limits, wrong case counts and unknown
     assert.deepEqual(validate(tmp, { allowDraft: true }), []);
     assert.deepEqual(validate(tmp), [], 'the real package builds without --allow-draft');
     {
-      const p = readJson(join(plugin, 'plugin.json'));
+      const p = readJson(join(chatgpt, 'plugin.json'));
       p.extensions['com.openai'].review.demo_recording_url = 'TODO';
       writeFileSync(join(tmp, 'plugin.json'), JSON.stringify(p));
       assert.match(validate(tmp).join(' | '), /demo_recording_url/, 'a TODO demo URL blocks a real build');
@@ -71,8 +72,8 @@ test('validate rejects forbidden keys, bad limits, wrong case counts and unknown
     assert.match(mutate((o) => { o.review.reviewer_instructions = 'x'; }), /reviewer_instructions/);
     assert.match(mutate((o, p) => { p.apps = []; }), /apps/);
     assert.match(mutate((o, p) => { p.hooks = {}; }), /hooks/);
-    writeFileSync(join(tmp, 'plugin.json'), readFileSync(join(plugin, 'plugin.json')));
-    const m = readJson(join(plugin, 'mcp.json'));
+    writeFileSync(join(tmp, 'plugin.json'), readFileSync(join(chatgpt, 'plugin.json')));
+    const m = readJson(join(chatgpt, 'mcp.json'));
     m.mcpServers.stronux.extensions['com.openai'].auth.clientSecret = 'x';
     writeFileSync(join(tmp, 'mcp.json'), JSON.stringify(m));
     assert.match(validate(tmp, { allowDraft: true }).join(' | '), /clientSecret/);
@@ -86,8 +87,8 @@ test('validate rejects forbidden keys, bad limits, wrong case counts and unknown
 });
 
 test('the ChatGPT ZIP list has only plugin.json, mcp.json, assets and the shared skills', () => {
-  const files = zipFileList(plugin);
-  assert.deepEqual(excludedSkills(plugin), ['files-from-folder']);
+  const files = zipFileList(chatgpt);
+  assert.deepEqual(excludedSkills(chatgpt), ['files-from-folder']);
   assert.ok(files.includes('plugin.json') && files.includes('mcp.json') && files.includes('assets/logo.png'));
   assert.ok(files.includes('skills/get-started/SKILL.md'));
   for (const f of files) {
@@ -160,7 +161,7 @@ test('lesson videos are YouTube, Vimeo or Loom with video_url; no skill says You
   for (const s of ['course', 'files-from-folder', 'setup-offers']) {
     assert.ok(readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8').includes('`video_url`'), `${s}: video_url`);
   }
-  const longDescription = readJson(join(plugin, 'plugin.json')).extensions['com.openai'].interface.longDescription;
+  const longDescription = readJson(join(chatgpt, 'plugin.json')).extensions['com.openai'].interface.longDescription;
   assert.ok(!/add YouTube links|add a YouTube link/.test(longDescription), 'the ChatGPT listing names the three hosts');
 });
 
