@@ -60,7 +60,7 @@ These come after the text lessons exist (after step 3 of the `course` skill):
 
 1. **Videos:** tell the person which video file goes to which lesson; they upload them in Stronux. Links go with `set_lesson_video_link`.
 2. **PDFs:** open the card with `kind` `materials` and the community's `course_id`, and say which PDF goes to which lesson.
-3. **Covers:** open the card with `kind` `covers` and the community's `course_id` for the community cover and the images of its courses. After the card reports them, frame each one (section 6) and say so in the summary.
+3. **Covers:** open the card with `kind` `covers` and the community's `course_id` for the community cover photos (all of them, main and extra, in the Cover photos row, in the order of the folder or the document) and the images of its courses. After the card reports them, frame each one (section 6) and say so in the summary.
 
 ## 5. Guide file and covers of other offers
 
@@ -75,7 +75,7 @@ If the person has no image you may make a simple one with code in their folder (
 
 ### Cover photos
 
-The cover of a community, guide, service or bundle can hold several photos and a video, shown as a carousel; cards use the first photo. `set_community_cover` and `set_offer_cover` replace only the first photo. To change their order or frame one of them, read the cover with `get_cover` (it returns `items` and `limits`) and call `edit_cover_media` with `op` `reorder` (every item id, the video too) or `frame`. More photos are added with the card or in Stronux. A video cannot be uploaded from here, only moved; a cover video from a link is added in Stronux for now. The creator photo is also set in Stronux. Never use `op` `remove`: taking a photo or the video off a cover is done in Stronux. A course inside a community has a single image (`set_course_image`).
+The cover of a community, guide, service or bundle can hold several photos and a video, shown as a carousel; cards use the first photo. `set_community_cover` and `set_offer_cover` replace only the first photo. To change their order or frame one of them, read the cover with `get_cover` (it returns `items` and `limits`) and call `edit_cover_media` with `op` `reorder` (every item id, the video too) or `frame`. More photos go in the card's Cover photos row, which adds them after the existing ones, up to 8. A video file cannot be uploaded from here; a cover video link (YouTube, Vimeo or Loom) is added with `edit_cover_media` `op` `add_video_link`. The creator photo is also set in Stronux. Never use `op` `remove`: taking a photo or the video off a cover is done in Stronux. A course inside a community has a single image (`set_course_image`).
 
 ### Cover framing
 
