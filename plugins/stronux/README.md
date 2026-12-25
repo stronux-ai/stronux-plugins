@@ -4,7 +4,7 @@ This plugin lets Claude set up your Stronux academy from the files you already h
 
 ## What is inside
 
-- **The Stronux connection.** A remote MCP server at `https://stronux.com/api/mcp`. You sign in with your Stronux account the first time (OAuth). Only the owner of an academy can connect it.
+- **The Stronux connection.** A remote MCP server run by Stronux. You sign in with your Stronux account the first time (OAuth). Only the owner of an academy can connect it.
 - **Twelve skills:** `get-started`, `setup-offers`, `files-from-folder`, `course`, `guide`, `service`, `bundle`, `space-link`, `stats`, `members`, `community` and `audience`. They are plain instructions: they tell Claude which Stronux tool to use for each request and what to ask you first.
 
 The plugin has no hooks, no scripts, no local servers and no commands or agents of its own.
@@ -21,7 +21,7 @@ Everything below happens only when you ask for it.
 
 **What it sends, and where**
 
-- **To Stronux (`https://stronux.com`)**: what you ask Claude to create or change (names, texts, prices, booking hours, posts and replies), and the email addresses of people you ask Claude to invite.
+- **To Stronux**: what you ask Claude to create or change (names, texts, prices, booking hours, posts and replies), and the email addresses of people you ask Claude to invite.
 - **Files (covers, photos, PDFs and guide files)**: Claude never uploads files itself and runs no upload commands. You pick each file in the Stronux upload card (or on its Stronux page), and the card sends it to Stronux. Lesson videos you upload in Stronux.
 - It sends nothing to any other address, and it never pastes your files in the chat.
 
@@ -38,16 +38,9 @@ Stats never show payment data or member email addresses.
 
 A Stronux account that owns an academy. If you own more than one academy, Claude asks which one to use.
 
-## Install
+## Get it
 
-In Claude Code:
-
-```
-/plugin marketplace add stronux-ai/stronux-plugins
-/plugin install stronux@stronux
-```
-
-Then run `/mcp`, pick `stronux` and choose Authenticate.
+Add it from the Claude plugin directory, then sign in with your Stronux account the first time Claude uses it. The setup guide on the Stronux website walks you through it.
 
 ## Try it
 
@@ -56,6 +49,4 @@ Then run `/mcp`, pick `stronux` and choose Authenticate.
 - "How many members joined this month?"
 - "Who needs a hand in my community this week?"
 
-Setup guide: https://stronux.com/claude
-
-Privacy policy: https://stronux.com/privacy-policy. Terms of service: https://stronux.com/terms-of-service. Support: https://stronux.com/contact. License: MIT.
+The setup guide, privacy policy, terms of service and support are linked from this plugin's listing in the Claude plugin directory. License: MIT.
