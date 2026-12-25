@@ -58,7 +58,7 @@ const NOT_TOOLS = new Set([
   'set_password', // email_sent value
   'invite_failed', 'mark_failed', 'publish_disabled', 'publish_needs_content', // error codes
   'mark_token', 'mark_token_other_academy', 'mark_token_too_old', // the token of list_feed_activity and its errors
-  'add_image', // an op of edit_cover_media
+  'add_image', 'add_video_link', 'replace_video_link', // ops of edit_cover_media
 ]);
 
 test('tool names in backticks exist and none is a deprecated alias or card-only', () => {
