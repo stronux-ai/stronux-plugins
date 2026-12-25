@@ -102,7 +102,7 @@ test('shared skills name no client and no curl; files-from-folder is the only Cl
   for (const s of readdirSync(skillsDir)) {
     const text = readFileSync(join(skillsDir, s, 'SKILL.md'), 'utf8');
     if (s === 'files-from-folder') {
-      assert.ok(/\/mcp/.test(text), 'keeps the Claude connection notes');
+      assert.ok(/connector settings/.test(text) && !/\/mcp/.test(text), 'keeps the Claude connection notes, with no slash command');
     } else {
       assert.ok(!/chatgpt|claude|\/mcp|curl/i.test(text), `${s}: shared skill names a client or curl`);
     }
