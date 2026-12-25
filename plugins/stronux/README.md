@@ -38,9 +38,9 @@ Stats never show payment data or member email addresses.
 
 A Stronux account that owns an academy. If you own more than one academy, Claude asks which one to use.
 
-## Install
+## Get it
 
-Install it from the Claude plugin directory, then sign in with your Stronux account the first time Claude uses it. The setup guide on the Stronux website walks you through it.
+Add it from the Claude plugin directory, then sign in with your Stronux account the first time Claude uses it. The setup guide on the Stronux website walks you through it.
 
 ## Try it
 

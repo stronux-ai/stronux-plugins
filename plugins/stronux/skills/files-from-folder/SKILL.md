@@ -9,8 +9,8 @@ This skill adds to `setup-offers` and to the skill of each offer (`course`, `gui
 
 ## 1. Claude-specific notes
 
-- If `spaces` from `whoami` is empty, say Claude is not connected to any academy. Settings > AI assistants in Stronux does not connect anything: the person connects Stronux again from Claude (in Claude Code, `/mcp`) and ticks the academy. Stop.
-- If the Stronux tools are missing or ask for authentication, tell the person to open `/mcp` and authenticate `stronux`. Do not look for another way in.
+- If `spaces` from `whoami` is empty, say Claude is not connected to any academy. Settings > AI assistants in Stronux does not connect anything: the person connects Stronux again from Claude's connector settings and ticks the academy. Stop.
+- If the Stronux tools are missing or ask for authentication, tell the person to sign in to `stronux` again from Claude's connector settings. Do not look for another way in.
 - If `space_not_connected` is answered, the way to add the academy is to connect Stronux again from Claude and tick it.
 - **Permission prompts.** Every tool that writes (create, update, upload, publish, invite, post, send) may make the app ask the person to allow it before it runs. Say this once, near the start ("the app may ask you to allow each change"), so it does not surprise them. That prompt is not the yes of the plan or of publishing: those still come from the person in the chat.
 - Stronux does not let Claude delete anything. If asked, say the person can do it in Stronux. If Publish is off for the academy, it is turned on in Settings > AI assistants or the offer is published from Stronux.
