@@ -36,6 +36,8 @@ The material can come from the chat or, if you have the `files-from-folder` skil
 | A session length and kind (1:1 or group) | A service |
 | Two or more existing communities, services or guides to sell together | A bundle |
 | A free offer on another website | A space link; if it has a price, say Stronux has no such offer |
+| A name for a group of offers on the page ("Start here", "My programs") | A section of the page; it already exists or the person creates it in Stronux, then `set_offer_section` (see `space-link`) |
+| "Put this first" or "highlight this one" | The featured offer: `set_featured_offer` (see `space-link`) |
 
 Then call `list_offers` to see what exists. Complete or edit an existing offer; never create a duplicate without asking. For an existing community also call `get_community_structure` and compare.
 

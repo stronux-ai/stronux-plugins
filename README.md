@@ -38,7 +38,12 @@ claude mcp add --transport http <name> <url> --scope user
 
 Use a `<name>` other than `stronux` so it does not clash with the plugin's server, then `/mcp` -> Authenticate. If that environment asks for its own OAuth client, add `--client-id <client id the team gives you>`. Claude Code can expand `${VAR:-default}` in the `url` of a `.mcp.json`, but its docs do not list `oauth.clientId`, so the plugin does not use an env override.
 
-## New in 1.8.0
+## New in 1.9.0
+
+- **Sections and a featured offer.** `set_offer_section` moves an offer into one of the named sections of the academy page (or out of any section), and `set_featured_offer` shows one offer big and first. `list_offers` now returns each offer's section, whether it is the featured one, and the sections of the page. Neither tool publishes anything. Sections are created in Stronux. The `space-link` and `setup-offers` skills explain when to use them.
+- The MCP now has 71 tools. ChatGPT package 1.3.4.
+
+## Before, in 1.8.0
 
 - **The whole community from one request.** The `course` skill sets the summary under the name and the description on the public page, and asks who teaches it before setting "Created by" (`update_community`). `files-from-folder` reads `resumen.md`, `descripcion.md` and `sobre-mi.md`.
 - **Quiz questions.** `add_questions` adds the questions of a course to its bank (from `preguntas.md`, `preguntas.csv` or the chat); Claude never invents them and asks once whether to leave them ready for the quiz.
