@@ -10,8 +10,8 @@ const plugin = join(root, 'plugins', 'stronux');
 const skillsDir = join(plugin, 'skills');
 const skills = readdirSync(skillsDir);
 
-test('69 known tools, 14 of them deprecated aliases', () => {
-  assert.equal(TOOLS.size, 69);
+test('71 known tools, 14 of them deprecated aliases', () => {
+  assert.equal(TOOLS.size, 71);
   assert.equal(DEPRECATED_ALIASES.size, 14);
   for (const a of DEPRECATED_ALIASES) assert.ok(TOOLS.has(a), a);
 });
